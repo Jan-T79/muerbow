@@ -1,0 +1,33 @@
+{
+ "name": "Der Bäcker von Mürbow",
+ "short_name": "Mürbow",
+ "description": "Bürgermeister sein und Schrippen backen, Brandenburg 1990 bis 1993.",
+ "lang": "de",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#c5362b",
+ "theme_color": "#c5362b",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "symbol-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "symbol-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "symbol-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
