@@ -6,7 +6,7 @@ const Spiel = (() => {
   const VJ = 30, ENDE = QUARTALE.length*VJ, MONATE = ['Juli','August','September','Oktober','November','Dezember','Januar','Februar','März','April','Mai','Juni'];
   const TRUPPS = 2, DAUER = { besuch:4, haushalt:5, backen:4, sprechen:5, antrag:4 }, EU_TAGE = 20, FRIST = 26;
   // Stellschrauben für die Schwierigkeit
-  const SCHWER = { grund:3.65, jeQuartal:.35, neid:.6, neidAb:5, vergessenNach:3, vergessen:4, laden:2, stolz:.05, stolzMax:2.2, ignoriert:4, verpasst:8, besuch:1.7, zuweisung:5.2, firmen:.5, kreis:.032, rat:-.4, antragFx:.65, nachbarn:1, marge:.88, fix:6.2, sockel:12, vertrauen:.62, entw:.14 };
+  const SCHWER = { grund:3.85, jeQuartal:.35, neid:.6, neidAb:5, vergessenNach:3, vergessen:4, laden:2, stolz:.05, stolzMax:2.2, ignoriert:4, verpasst:8, besuch:1.7, zuweisung:5.2, firmen:.5, kreis:.032, rat:-.4, antragFx:.65, nachbarn:1, marge:.88, fix:6.2, sockel:12, vertrauen:.62, entw:.14 };
   // Wer grummelt, wenn jemand anderes viel bekommt
   const NEID = { wirtin:'radtke', radtke:'sauer', sauer:'mia', mia:'sauer', wehr:'wirtin' };
   const LEUTE = {
@@ -30,7 +30,7 @@ const Spiel = (() => {
   const neu = (zuletzt=[]) => ({ v:5, zuletzt, wahlen:{}, offen:[], gelesen:[], tag:0, q:0, phase:'intro', g:20, p:12, w:18, k:16, t:9, u:14, e:412, zu:0, r:6,
     vertrauen:{ wirtin:46, wehr:46, sauer:36, mia:38, radtke:36 }, merk:je(()=>[]), beachtet:je(()=>0),
     gebaut:{}, ausbau:{}, bau:[], ich:null, eu:{}, euB:{}, euZahl:0, flags:{}, preis:'normal', getan:{}, fund:null, einmal:{},
-    land:Object.fromEntries(G.land.map(l=>[l.id,{ von:l.von, nutzung:l.nutzung, bau:null, firma:null, steuer:0, miete:0 }])), geb:Object.fromEntries(Object.entries(G.gebaeude).map(([id,x])=>[id,{ z:x.z }])), rat:[], pbau:[], antraege:{}, steuer:'normal', miete:'normal', protokoll:[] });
+    land:Object.fromEntries(G.land.map(l=>[l.id,{ von:l.von, nutzung:l.nutzung, bau:null, firma:null, steuer:0, miete:0 }])), geb:Object.fromEntries(Object.entries(G.gebaeude).map(([id,x])=>[id,{ z:x.z }])), rat:[], pbau:[], antraege:{}, steuer:Object.fromEntries(Object.entries(G.steuern).map(([id,x])=>[id,x.start])), miete:'normal', protokoll:[], politik:wuerfle() });
 
   const klemm = (x,a=0,b=100) => Math.max(a, Math.min(b, x)), wert = (x,s) => typeof x==='function' ? x(s) : x;
   // wendet Wirkungen an und gibt zurück, was sich wirklich geändert hat
@@ -62,7 +62,11 @@ const Spiel = (() => {
   }
   // Spielstände aus Version 2 laufen weiter
   function lade(s) {
-    if (!s || s.v===5) return s||null;
+    if (!s) return null;
+    if (s.v>=4) s.politik??=wuerfle();
+    if (s.v>=4) s.land={ ...neu().land, ...s.land };
+    if (typeof s.steuer==='string') { const st={ niedrig:0, normal:1, hoch:2 }[s.steuer]??1; s.steuer={ ...neu().steuer, grundA:st, grundB:st, gewerbe:st }; s.rat=(s.rat||[]).filter(p=>p.art!=='steuer'); }
+    if (s.v===5) return s;
     if (s.v===4) return ergaenze({ ...neu(s.zuletzt), ...s, v:5 });
     if (s.v!==3) return null;
     const n={ ...neu(s.zuletzt), ...s, v:5, tag:s.q*VJ, offen:[], bau:[], ich:null, getan:{}, zu:0, fund:null, einmal:{} };
@@ -89,8 +93,14 @@ const Spiel = (() => {
   // Bauen: Voraussetzungen, Bautrupps, EU-Geld
   const fehlt = (s,p) => [...(p.braucht||[]).filter(id=>!s.gebaut[id]).map(id=>proj(id).name), ...(p.brauchtB||[]).filter(id=>!s.ausbau[id]).map(id=>aus(id).name)];
   const preis = (s,p,liste) => liste[p.id]==='ja' ? p.kosten*(1-p.eu/100) : p.kosten;
-  const kostet = (s,p) => preis(s,p,s.eu), kostetB = (s,a) => preis(s,a,s.euB);
-  const dauer = (p,back) => Math.round(back ? 3+p.kosten*.6 : 5+p.kosten*.8), baut = (s,id,back) => s.bau.find(b=>b.id===id&&!b.art&&!!b.back===!!back);
+  // --- Landkreis und Land: wechselnde Schwerpunkte ---
+  function wuerfle() { const misch=o=>{ const l=Object.keys(o); for (let i=l.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [l[i],l[j]]=[l[j],l[i]]; } return l; }, land=misch(G.politik.themen); let kreis=misch(G.politik.themen); while (kreis[0]===land[0]) kreis=misch(G.politik.themen); return { land, kreis, kritisch:misch(G.politik.kritisch) }; }
+  function politik(s) { const o={}; for (const e in G.politik.dauer) { const d=G.politik.dauer[e], l=s.politik[e], i=Math.floor(s.tag/d), q=e==='kritisch'?G.politik.kritisch:G.politik.themen; o[e]={ id:l[i%l.length], ...q[l[i%l.length]], bis:(i+1)*d, dann:(i+1)*d<ENDE?q[l[(i+1)%l.length]].n:null, anteil:G.politik.anteil[e] }; } return o; }
+  // Zuschuss für ein Projekt oder für 'wohnen', 'sanieren', 'energie'
+  function zuschuss(s,was) { const p=politik(s), l=['land','kreis'].filter(e=>p[e].ids.includes(was)||p[e][was]).map(e=>({ wer:e, anteil:p[e].anteil })); return { l, summe:l.reduce((n,x)=>n+x.anteil,0) }; }
+  const bremst = (s,id) => politik(s).kritisch.ids.includes(id);
+  const kostet = (s,p) => { const v=preis(s,p,s.eu), z=zuschuss(s,p.id).summe; return z?Math.round(Math.max(p.kosten*.1,v*(1-z))*10)/10:v; }, kostetB = (s,a) => preis(s,a,s.euB);
+  const dauer = (p,back,s) => Math.round((back ? 3+p.kosten*.6 : 5+p.kosten*.8)*(s&&!back&&bremst(s,p.id)?1.5:1)), baut = (s,id,back) => s.bau.find(b=>b.id===id&&!b.art&&!!b.back===!!back);
   const frei = (s,back) => (back?1:TRUPPS)-s.bau.filter(b=>!!b.back===!!back).length;
   // null = geht, sonst der Grund
   function hindert(s,p,back) {
@@ -100,7 +110,7 @@ const Spiel = (() => {
   function baue(s,id,ort,back) {
     const p=back?aus(id):proj(id); if (s.phase!=='spiel' || (back?s.ausbau:s.gebaut)[id] || baut(s,id,back) || hindert(s,p,back) || (p.orte&&!p.orte.some(o=>o.id===ort))) return false;
     if (back) s.p-=kostetB(s,p); else s.g-=kostet(s,p);
-    s.bau.push({ id, back:!!back, ort:ort||null, von:s.tag, bis:s.tag+dauer(p,back) }); return true;
+    s.bau.push({ id, back:!!back, ort:ort||null, von:s.tag, bis:s.tag+dauer(p,back,s) }); return true;
   }
   function fertig(s,b) {
     if (b.art==='sanieren') { const g=s.geb[b.id]; if (!g) return { art:'hinweis', t:'Das Gebäude gibt es nicht mehr.' }; if (b.spar) { g.spar=1; g.z=Math.min(100,g.z+15); return { art:'gebaut', t:`${gebName(b.id)} braucht jetzt weniger Energie.`, d:wirke(s,{u:3,v:{mia:2,radtke:1}}) }; } g.z=100; return { art:'gebaut', t:`${gebName(b.id)} ist saniert!`, d:wirke(s,{k:1,v:{sauer:2,wehr:b.id==='schuppen'?6:1}}) }; }
@@ -142,49 +152,60 @@ const Spiel = (() => {
     const zahl=Math.max(0, kunden.reduce((n,x)=>n+x[1],0)*zul), jeKunde=m*SCHWER.marge+da.reduce((n,a)=>n+(a.mg||0),0);
     const extra=[ ...da.filter(a=>a.ex).map(a=>[a.name,a.ex]), f.schule&&['Schulfrühstück',2.2], f.hotel&&['Hotelbrötchen',2.6], f.halle&&['Große Backhalle',1.8], f.backfix&&['Backfix',1.4], f.bahnhof&&['Bahnhofscafé',1.4], f.mittag&&['Mittagstisch',1] ].filter(Boolean);
     const verkauf=zahl*jeKunde, fix=SCHWER.fix+da.length*.12+da.reduce((n,a)=>n+(a.fix||0),0);
-    return { kunden, zahl, verkauf, extra, fix, gewinn: verkauf+extra.reduce((n,x)=>n+x[1],0)-fix };
+    // Der normale Satz steckt schon in der Marge, hier zählt nur die Abweichung davon
+    const vor=verkauf+extra.reduce((n,x)=>n+x[1],0)-fix, steuer=Math.max(0,vor)*.11*(gewFaktor(s)-1);
+    return { kunden, zahl, verkauf, extra, fix, gewinn: vor-steuer };
   }
 
   // --- Haushalt der Gemeinde, je Vierteljahr ---
   const gebName = id => G.gebaeude[id]?.name || proj(id).name, gebFix = (s,id) => { const g=s.geb[id], b=G.gebaeude[id]; return (b?b.fix:G.betrieb[id])*(g.z<30?1.5:g.z<55?1.15:1)*(g.spar?.6:1); };
-  const landWert = (s,id) => G.land.find(l=>l.id===id).wert*G.nutzung[s.land[id].nutzung].f;
-  const MIETE = { billig:.7, normal:1, teuer:1.35 }, STEUER = { niedrig:.75, normal:1, hoch:1.3 };
+  const landDaten = Object.fromEntries(G.land.map(l=>[l.id,l]));
+  // Je mehr Bauland es schon gibt, desto weniger bringt neues
+  const landFaktor = (s,id) => { const n=s.land[id].nutzung, f=G.nutzung[n].f; if (n!=='wohnen'&&n!=='gewerbe') return f; let zahl=0; for (const k in s.land) if (k!==id&&k!=='lpg'&&s.land[k].nutzung===n) zahl++; return Math.max(1.1,f-zahl*(n==='wohnen'?.3:.15)); };
+  const landWert = (s,id) => landDaten[id].wert*landFaktor(s,id);
+  const MIETE = { billig:.7, normal:1, teuer:1.35 }, satz = (s,id,st=s.steuer[id]) => G.steuern[id].stufen[st][1], gewFaktor = s => satz(s,'gewerbe')/320;
+  // Was eine Steuer im Vierteljahr bringt, auf Wunsch mit einem anderen Satz
+  const ertrag = (s,id,st) => { const x=satz(s,id,st); return { grundA:()=>.35*x/300, grundB:()=>(1.2+Math.max(0,s.e-390)*.01)*x/400, gewerbe:()=>(s.w*.035+Object.values(s.land).reduce((n,l)=>n+(l.steuer||0),0)*SCHWER.firmen)*x/320, hund:()=>.075*x/50, zweit:()=>.018*x, gast:()=>s.t*.004*x }[id](); };
   function haushalt(s) {
-    const st=STEUER[s.steuer], mi=MIETE[s.miete], land=Object.values(s.land), alle=ids2=>ids2.reduce((n,x)=>n+x,0);
+    const mi=MIETE[s.miete], land=Object.values(s.land), alle=ids2=>ids2.reduce((n,x)=>n+x,0);
     const wohnen=alle(Object.keys(s.geb).map(id=>(G.gebaeude[id]?.miete||0)*(s.geb[id].z<30?.6:1)))+alle(land.filter(l=>l.von==='gemeinde'&&l.bau==='gemeindehaus').map(l=>l.miete)), hallen=alle(land.filter(l=>l.von==='gemeinde'&&l.bau==='miethalle').map(l=>l.miete));
-    const pacht=alle(G.land.filter(l=>s.land[l.id].von==='gemeinde'&&!s.land[l.id].bau&&['acker','wiese'].includes(s.land[l.id].nutzung)).map(()=>.1));
-    const ein=[ ['Geld vom Land',SCHWER.zuweisung], ['Grundsteuer',(1.6+Math.max(0,s.e-390)*.01)*st], ['Gewerbesteuer',(s.w*.035+alle(land.map(l=>l.steuer||0))*SCHWER.firmen)*st], ['Gäste und Parkplätze',s.t*.025], ['Mieten',wohnen*mi+hallen], ['Pacht für Felder',pacht], ['Anlagen und Märkte',alle(PROJEKTE.map(p=>s.gebaut[p.id]?p.ein||0:0))] ];
+    const pacht=alle(G.land.filter(l=>s.land[l.id].von==='gemeinde'&&!s.land[l.id].bau&&['acker','wiese'].includes(s.land[l.id].nutzung)).map(l=>l.natur?l.wert*.03:.1));
+    const ein=[ ['Zuweisungen vom Land',SCHWER.zuweisung*.5], ['Anteil an der Einkommensteuer',SCHWER.zuweisung*.5*(.8+.2*s.e/412)], ...Object.entries(G.steuern).map(([id,x])=>[x.n,ertrag(s,id),id]), ['Gäste und Parkplätze',s.t*.025], ['Mieten',wohnen*mi+hallen], ['Pacht für Felder',pacht], ['Anlagen und Märkte',alle(PROJEKTE.map(p=>s.gebaut[p.id]?p.ein||0:0))] ];
     const gebaeude=alle(Object.keys(s.geb).map(id=>gebFix(s,id)))+land.filter(l=>l.von==='gemeinde'&&l.bau).length*.12, rest=PROJEKTE.filter(p=>s.gebaut[p.id]&&!G.betrieb[p.id]).length*.08;
     const aus=[ ['Leute im Rathaus',2.1], ['Abgabe an den Landkreis',1.45+s.w*SCHWER.kreis], ['Straßen und Winterdienst',s.gebaut.strasse?.5:.8], ['Gebäude der Gemeinde',gebaeude], ['Pflege der Anlagen',rest] ];
     const se=alle(ein.map(x=>x[1])), sa=alle(aus.map(x=>x[1])); return { ein:ein.filter(x=>x[1]>.004), aus:aus.filter(x=>x[1]>.004), se, sa, rest:se-sa };
   }
   const einnahmen = s => haushalt(s).rest;
-  const sanierKosten = (s,id,spar) => { const w=G.gebaeude[id]?.wert||proj(id).kosten; return Math.max(.3,Math.round((spar?w*.16:w*.32*(100-s.geb[id].z)/100)*10)/10); };
+  const sanierKosten = (s,id,spar) => { const w=G.gebaeude[id]?.wert||proj(id).kosten; return Math.max(.3,Math.round((spar?w*.16:w*.32*(100-s.geb[id].z)/100)*(1-zuschuss(s,spar?'energie':'sanieren').summe)*10)/10); };
   function saniere(s,id,spar) {
     const k=sanierKosten(s,id,spar); if (s.phase!=='spiel'||!s.geb[id]||(spar?s.geb[id].spar:s.geb[id].z>85)||frei(s)<1||s.g<k||s.bau.some(b=>b.art==='sanieren'&&b.id===id)) return false;
     s.g-=k; s.bau.push({ id, art:'sanieren', spar:!!spar, von:s.tag, bis:s.tag+(spar?6:8) }); return true;
   }
-  const selbst = (s,id) => { const l=s.land[id]; return l.von==='gemeinde'&&!l.bau&&!belegt(s,id)&&!angefragt(s,id)?G.selbst[l.nutzung]:null; };
+  const selbst = (s,id) => { const l=s.land[id]; return l.von==='gemeinde'&&!l.bau&&!landDaten[id].klein&&!belegt(s,id)&&!angefragt(s,id)?selbstBau(s,l.nutzung):null; };
+  const selbstBau = (s,n) => { const x=G.selbst[n]; if (!x) return null; const z=n==='wohnen'?zuschuss(s,'wohnen').summe:0; return { ...x, kosten:Math.round(x.kosten*(1-z)*10)/10, zuschuss:z }; };
   const angefragt = (s,id) => s.offen.some(o=>o.art==='antrag'&&o.land===id);
   const belegt = (s,id) => s.bau.some(b=>b.art==='land'&&b.id===id)||s.pbau.some(b=>b.land===id)||s.rat.some(p=>p.land===id);
   function bebaue(s,id) { const x=selbst(s,id); if (s.phase!=='spiel'||!x||frei(s)<1||s.g<x.kosten) return false; s.g-=x.kosten; s.bau.push({ id, art:'land', bau:x.bau, von:s.tag, bis:s.tag+13 }); return true; }
 
   // --- Gemeinderat: fünf Stimmen, drei reichen. Er tagt alle zehn Tage ---
-  const LAUNE = { wohnen:{wirtin:1,wehr:1,sauer:-1,radtke:-1}, gewerbe:{radtke:2,mia:.5,sauer:-2,wirtin:-.5}, erholung:{wirtin:1.5,mia:1,sauer:1,radtke:-1.5}, acker:{radtke:1.5,sauer:.5}, wiese:{sauer:1,mia:.5}, kauf:{sauer:-1,wehr:.5,mia:.5,radtke:0}, verkauf:{radtke:1,sauer:-1,wehr:-.5,mia:-.5}, hausverkauf:{radtke:1,sauer:-.5,wehr:-1.5,mia:-2,wirtin:-.5}, hoch:{wirtin:-2,radtke:-3,sauer:-1.5,wehr:-.5,mia:0}, normal:{}, niedrig:{wirtin:2,radtke:3,sauer:1,wehr:-1,mia:-1} };
+  const LAUNE = { wohnen:{wirtin:1,wehr:1,sauer:-1,radtke:-1}, gewerbe:{radtke:2,mia:.5,sauer:-2,wirtin:-.5}, erholung:{wirtin:1.5,mia:1,sauer:1,radtke:-1.5}, acker:{radtke:1.5,sauer:.5}, wiese:{sauer:1,mia:.5}, kauf:{sauer:-1,wehr:.5,mia:.5,radtke:0}, verkauf:{radtke:1,sauer:-1,wehr:-.5,mia:-.5}, hausverkauf:{radtke:1,sauer:-.5,wehr:-1.5,mia:-2,wirtin:-.5} };
   const antrag = id => G.antraege.find(a=>a.id===id);
   function laune(s,p,id) {
     if (p.art==='antrag') { const a=antrag(p.id); let x=a.laune[id]||0; if (p.auflagen) x=x<0?x*.45:x*.9; if (id==='radtke'&&s.land[p.land].von==='radtke') x+=2.5; return x; }
-    let x=LAUNE[p.art==='umwidmen'?p.zu:p.art==='steuer'?p.zu:p.art][id]||0; if (id==='radtke'&&p.land&&s.land[p.land].von==='radtke'&&p.art==='umwidmen') x+=['wohnen','gewerbe'].includes(p.zu)?4:0; return x;
+    if (p.art==='steuer') { const d=p.zu-s.steuer[p.id], x=(G.steuern[p.id].mehr[id]||0)*Math.sign(d); return x*(Math.abs(d)>1?1.4:1); }
+    let x=LAUNE[p.art==='umwidmen'?p.zu:p.art][id]||0; if (id==='radtke'&&p.land&&s.land[p.land].von==='radtke'&&p.art==='umwidmen') x+=['wohnen','gewerbe'].includes(p.zu)?4:0; return x;
   }
+  // Wofür und wogegen ein Mitglied ist, aus denselben Zahlen wie die Abstimmung
+  const haltung = id => { const l=[...(id==='radtke'?[['Bauland auf seinem Acker',4]]:[]), ...Object.entries(G.themen).map(([k,n])=>[n,LAUNE[k][id]||0]), ...Object.values(G.steuern).map(x=>[`Höhere ${x.n}`.replace('Höhere Gästebeitrag','Höherer Gästebeitrag'),x.mehr[id]||0])]; return { fuer:l.filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]).map(x=>x[0]), gegen:l.filter(x=>x[1]<=-1).sort((a,b)=>a[1]-b[1]).map(x=>x[0]) }; };
   const neigung = (s,p,id) => laune(s,p,id)*.85+(s.vertrauen[id]-42)/11-Math.max(0,s.r-12)/14+SCHWER.rat;
   const prognose = (s,p) => Object.fromEntries(ids.map(id=>[id,neigung(s,p,id)]));
   const naechsteSitzung = s => { const t=(Math.floor((s.tag-6)/10)+1)*10+6; return Math.min(t<=s.tag?t+10:t,ENDE); };
-  function titel(s,p) { const l=p.land&&G.land.find(l=>l.id===p.land).name; return { antrag:()=>`${antrag(p.id).was} (${l})`, umwidmen:()=>`${l}: ${G.nutzung[p.zu].n}`, kauf:()=>`${l} kaufen`, verkauf:()=>`${l} verkaufen`, hausverkauf:()=>`${gebName(p.id)} verkaufen`, steuer:()=>`Steuern: ${p.zu}` }[p.art](); }
+  function titel(s,p) { const l=p.land&&G.land.find(l=>l.id===p.land).name; return { antrag:()=>`${antrag(p.id).was} (${l})`, umwidmen:()=>`${l}: ${G.nutzung[p.zu].n}`, kauf:()=>`${l} kaufen`, verkauf:()=>`${l} verkaufen`, hausverkauf:()=>`${gebName(p.id)} verkaufen`, steuer:()=>`${G.steuern[p.id].n}: ${G.steuern[p.id].stufen[p.zu][0]}` }[p.art](); }
   const kaufpreis = (s,id) => Math.round(landWert(s,id)*1.15*10)/10, verkaufspreis = (s,id) => Math.round(landWert(s,id)*10)/10, hauspreis = (s,id) => Math.round((2.4+s.geb[id].z/100*4)*10)/10;
-  const verkauftNicht = (s,id) => s.land[id].von==='radtke'&&s.vertrauen.radtke<40;
+  const verkauftNicht = (s,id) => s.land[id].von==='landesforst'||s.land[id].von==='radtke'&&s.vertrauen.radtke<40;
   function kannPunkt(s,p) {
     if (s.phase!=='spiel'||s.rat.length>=4) return false; if (p.land&&(belegt(s,p.land)||s.land[p.land].bau||p.art!=='antrag'&&angefragt(s,p.land))) return false; const l=p.land&&s.land[p.land];
-    return { umwidmen:()=>p.zu in G.nutzung&&l.nutzung!==p.zu, kauf:()=>l.von!=='gemeinde'&&!verkauftNicht(s,p.land)&&s.g>=kaufpreis(s,p.land), verkauf:()=>l.von==='gemeinde', hausverkauf:()=>!!s.geb[p.id]&&!!G.gebaeude[p.id]?.miete&&!s.rat.some(q=>q.art==='hausverkauf'&&q.id===p.id)&&!s.bau.some(b=>b.art==='sanieren'&&b.id===p.id), steuer:()=>s.steuer!==p.zu&&p.zu in STEUER&&!s.rat.some(q=>q.art==='steuer'), antrag:()=>true }[p.art]?.()||false;
+    return { umwidmen:()=>p.zu in G.nutzung&&!G.nutzung[p.zu].fest&&!G.nutzung[l.nutzung].fest&&!landDaten[p.land].klein&&l.nutzung!==p.zu, kauf:()=>l.von!=='gemeinde'&&!verkauftNicht(s,p.land)&&s.g>=kaufpreis(s,p.land), verkauf:()=>l.von==='gemeinde', hausverkauf:()=>!!s.geb[p.id]&&!!G.gebaeude[p.id]?.miete&&!s.rat.some(q=>q.art==='hausverkauf'&&q.id===p.id)&&!s.bau.some(b=>b.art==='sanieren'&&b.id===p.id), steuer:()=>s.steuer[p.id]!==p.zu&&!!G.steuern[p.id]?.stufen[p.zu]&&s.t>=(G.steuern[p.id].ab||0)&&!s.rat.some(q=>q.art==='steuer'&&q.id===p.id), antrag:()=>true }[p.art]?.()||false;
   }
   function insRat(s,p) { if (!kannPunkt(s,p)) return false; s.rat.push(p); return true; }
   function meldeAntrag(s) {
@@ -205,17 +226,17 @@ const Spiel = (() => {
   }
   function fuehreAus(s,p) {
     const l=p.land&&s.land[p.land];
-    if (p.art==='steuer') { s.steuer=p.zu; return wirke(s,{ v:p.zu==='hoch'?{radtke:-4,wirtin:-3,sauer:-3}:p.zu==='niedrig'?{radtke:4,wirtin:3,sauer:2}:{} }); }
+    if (p.art==='steuer') { const v={}, runter=p.zu<s.steuer[p.id]; for (const id of ids) { const x=laune(s,p,id); if (Math.abs(x)>=.8) v[id]=x*(x<0?1.3:.6); } s.steuer[p.id]=p.zu; return wirke(s,{ v, r:p.id==='gewerbe'&&runter?5:0 }); }
     if (p.art==='hausverkauf') { const g=hauspreis(s,p.id); delete s.geb[p.id]; return wirke(s,{ g, v:{mia:-3,wehr:-2} }); }
-    if (p.art==='umwidmen') { const alt=landWert(s,p.land), wem=l.von; l.nutzung=p.zu; const mehr=landWert(s,p.land)-alt; return wirke(s,wem==='radtke'&&mehr>1?{ r:4, v:{radtke:9,sauer:-3} }:wem==='kirche'&&mehr>1?{ v:{sauer:2} }:{}); }
-    if (p.art==='kauf') { const k=kaufpreis(s,p.land), wer=l.von; if (s.g<k) return null; l.von='gemeinde'; return wirke(s,{ g:-k, v:wer==='radtke'?{radtke:3}:{} }); }
-    if (p.art==='verkauf') { const g=verkaufspreis(s,p.land); l.von='privat'; if (l.nutzung==='wohnen') s.pbau.push({ land:p.land, bau:'haeuser', firma:'Neue Nachbarn', steuer:.45, fx:{e:11,k:2,u:-3}, von:s.tag, bis:s.tag+18 }); return wirke(s,{ g }); }
+    if (p.art==='umwidmen') { const alt=landWert(s,p.land), wem=l.von; l.nutzung=p.zu; const mehr=landWert(s,p.land)-alt; return wirke(s,wem==='radtke'&&mehr>1?{ r:4, v:{radtke:9/(1+(s.einmal.umw=(s.einmal.umw||0)+1)*.6),sauer:-3,mia:-1} }:wem==='kirche'&&mehr>1?{ v:{sauer:2} }:{}); }
+    if (p.art==='kauf') { const k=kaufpreis(s,p.land), wer=l.von; if (s.g<k) return null; l.von='gemeinde'; return wirke(s,{ g:-k, u:l.nutzung==='wald'?1:0, v:wer==='radtke'?{radtke:3}:{} }); }
+    if (p.art==='verkauf') { const g=verkaufspreis(s,p.land); l.von='privat'; if (l.nutzung==='wald') return wirke(s,{ g, u:-2, v:{mia:-2} }); if (l.nutzung==='wohnen') s.pbau.push({ land:p.land, bau:'haeuser', firma:'Neue Nachbarn', steuer:.45, fx:{e:11,k:2,u:-3}, von:s.tag, bis:s.tag+18 }); return wirke(s,{ g }); }
     const a=antrag(p.id), { fx, steuer, g }=antragWert(s,p); fx.v={}; for (const id of ids) { const x=laune(s,p,id); if (Math.abs(x)>=.8) fx.v[id]=x*SCHWER.nachbarn*(x<0?1.5:.8); }
     const wem=l.von; l.von='privat'; l.nutzung=a.nutzung; s.pbau.push({ land:p.land, bau:a.bau, id:a.id, firma:a.firma, steuer, fx, von:s.tag, bis:s.tag+14 }); s.antraege[a.id]='ja'; return wirke(s,{ g, v:wem==='radtke'?{radtke:5}:{} });
   }
   function sitzung(s) {
     const erg=[]; for (const p of s.rat.splice(0)) { const n=titel(s,p), st=Object.fromEntries(ids.map(id=>[id,neigung(s,p,id)+(Math.random()-.5)*1.4>0])), ja=ids.filter(id=>st[id]).length; let ok=ja>=3, d=null, grund='';
-      if (ok) { d=fuehreAus(s,p); if (!d) { ok=false; grund='Dafür fehlt jetzt das Geld.'; } } else if (p.art==='antrag') s.antraege[p.id]='rat-nein'; erg.push({ n, st, ja, ok, d, grund }); s.protokoll.unshift({ t:s.tag, n, ja, ok }); }
+      if (ok) { d=fuehreAus(s,p); if (!d) { ok=false; grund='Dafür fehlt jetzt das Geld.'; } } else if (p.art==='antrag') s.antraege[p.id]='rat-nein'; erg.push({ n, st, ja, ok, d, grund }); s.protokoll.unshift({ t:s.tag, n, ja, ok, st }); }
     s.protokoll.length=Math.min(8,s.protokoll.length); return erg;
   }
   const betriebswert = s => s.p + AUSBAU.reduce((n,a)=>n+(s.ausbau[a.id]?a.kosten*.6:0),0);
@@ -232,8 +253,9 @@ const Spiel = (() => {
     for (const [l,z,back] of [[s.eu,proj],[s.euB,aus,true]]) for (const id in l) if (typeof l[id]==='number' && s.tag>=l[id]) { l[id]='ja'; m.push({ art:'eu', id, back:!!back, t:`Die EU zahlt ${z(id).eu} % für „${z(id).name}“!`, d:{v:{}} }); }
     for (const b of s.pbau.filter(b=>s.tag>=b.bis)) { s.pbau.splice(s.pbau.indexOf(b),1); const l=s.land[b.land], a=b.id&&antrag(b.id); l.bau=b.bau; l.firma=b.firma; l.steuer=b.steuer; l.antrag=b.id||null; if (a?.flag) s.flags[a.flag]=true; if (a) merke(s,a.merk); m.push({ art:'gebaut', land:b.land, t:a?`${a.firma} ist eingezogen.`:'Neue Nachbarn sind eingezogen.', d:wirke(s,b.fx) }); }
     for (const id in s.geb) { const g=s.geb[id], alt=g.z; g.z=Math.max(5,g.z-f*(G.gebaeude[id]?4:3)); if (alt>=20&&g.z<20) m.push({ art:'hinweis', t:`${gebName(id)} verfällt. Jemand sollte sanieren.` }); if (g.z<20) alle(-.35*f); }
+    for (const [e,wer] of [['land','Das Land fördert jetzt'],['kreis','Der Landkreis fördert jetzt'],['kritisch','Der Landkreis schaut jetzt genau hin']]) if (s.tag%G.politik.dauer[e]===0&&s.tag<ENDE) m.push({ art:'hinweis', t:`${wer}: ${politik(s)[e].n}.` });
     if (s.g<0) { alle(-2.5*f); einmal('leer','Die Gemeindekasse ist leer. Das Dorf ist besorgt.'); } else if (s.g>1) delete s.einmal.leer;
-    if (s.steuer==='hoch') { plus('radtke',-1.6*f); plus('wirtin',-1.2*f); plus('sauer',-1*f); s.w=klemm(s.w-1.2*f); } if (s.steuer==='niedrig') { plus('radtke',.8*f); plus('wirtin',.8*f); s.w=klemm(s.w+.8*f); }
+    for (const id in G.steuern) { const x=G.steuern[id], d=s.steuer[id]-x.start, q=(d<0?.5:1)*d*f; if (!d) continue; for (const w in x.lauf) plus(w,x.lauf[w]*q); for (const k in x.wert||{}) s[k]=klemm(s[k]+x.wert[k]*q); }
     if (s.miete==='teuer') { plus('mia',-1.6*f); plus('wehr',-1*f); } if (s.miete==='billig') { plus('mia',1*f); plus('wehr',.6*f); }
     s.zu+=zuzug(s)*f; const z=Math.trunc(s.zu); if (z) { s.zu-=z; s.e+=z; }
     for (const id of ids) { const v=s.vertrauen[id]; plus(id,-f*(s.r/22*(id==='sauer'?1.4:1)+SCHWER.grund+s.tag/VJ*SCHWER.jeQuartal+Math.max(0,v-55)*.05)); }
@@ -267,6 +289,6 @@ const Spiel = (() => {
       : (reich&&s.r>=30?'Reich geworden, abgewählt':blueht?'Das Dorf blüht, dein Stuhl ist weg':reich?'Dann eben nur noch Bäcker':'Zurück an den Ofen');
     return { anteil, sieg, gegner, freund, reich, blueht, titel };
   }
-  return { SCHWER, QUARTALE, VJ, ENDE, TRUPPS, DAUER, LEUTE, PROJEKTE, AUSBAU, GRUPPEN:B.gruppen, EREIGNISSE, POST, AKTIONEN, FUNDE, neu, lade, wert, zahlbar, suche, kannWahl, antworte, fehlt, kostet, kostetB, dauer, baut, frei, hindert, baue, tue, kannIch, wieder, beantrage, hebeAuf, backbilanz, einnahmen, betriebswert, zuzug, haushalt, gebName, gebFix, sanierKosten, saniere, landWert, selbst, belegt, angefragt, antragWert, firmenSteuer:(s,x)=>x*SCHWER.firmen*STEUER[s.steuer], bebaue, antrag, prognose, naechsteSitzung, titel, kaufpreis, verkaufspreis, hauspreis, verkauftNicht, kannPunkt, insRat, entscheide, LAND:G.land, NUTZUNG:G.nutzung, BESITZER:G.besitzer, tag, datum, mittel, entwicklung, wahl, proj, aus };
+  return { SCHWER, QUARTALE, VJ, ENDE, TRUPPS, DAUER, LEUTE, PROJEKTE, AUSBAU, GRUPPEN:B.gruppen, EREIGNISSE, POST, AKTIONEN, FUNDE, neu, lade, wert, zahlbar, suche, kannWahl, antworte, fehlt, kostet, kostetB, dauer, baut, frei, hindert, baue, tue, kannIch, wieder, beantrage, hebeAuf, backbilanz, einnahmen, betriebswert, zuzug, haushalt, gebName, gebFix, sanierKosten, saniere, landWert, selbst, belegt, angefragt, antragWert, firmenSteuer:(s,x)=>x*SCHWER.firmen*gewFaktor(s), STEUERN:G.steuern, ertrag, bebaue, hausMiete:(s,id)=>G.gebaeude[id].miete*(s.geb[id].z<30?.6:1)*MIETE[s.miete], antrag, prognose, naechsteSitzung, titel, kaufpreis, verkaufspreis, hauspreis, verkauftNicht, kannPunkt, insRat, entscheide, LAND:G.land, politik, zuschuss, bremst, landDaten, haltung, RAT:G.rat, NUTZUNG:G.nutzung, BESITZER:G.besitzer, tag, datum, mittel, entwicklung, wahl, proj, aus };
 })();
 if (typeof module!=='undefined') module.exports=Spiel;

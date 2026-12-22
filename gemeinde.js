@@ -1,10 +1,38 @@
 // Land, Bauanträge und Gebäude der Gemeinde. Geld in 10.000 €, laufende Beträge je Vierteljahr.
 const Gemeinde = {
-  besitzer: { gemeinde:'Gemeinde', radtke:'Agrarbetrieb Radtke', kirche:'Kirche', privat:'Privat' },
+  besitzer: { gemeinde:'Gemeinde', radtke:'Agrarbetrieb Radtke', kirche:'Kirche', privat:'Privat', landesforst:'Landesforst Brandenburg', du:'Du' },
   // f: Faktor auf den Grundwert. Aus Ackerland Bauland zu machen, macht den Boden teuer
-  nutzung: { acker:{ n:'Ackerland', f:1 }, wiese:{ n:'Wiese', f:1 }, erholung:{ n:'Park und Erholung', f:.9 }, gewerbe:{ n:'Gewerbe', f:2 }, wohnen:{ n:'Bauland für Wohnungen', f:2.8 } },
+  nutzung: { acker:{ n:'Ackerland', f:1 }, wiese:{ n:'Wiese', f:1 }, erholung:{ n:'Park und Erholung', f:.9 }, gewerbe:{ n:'Gewerbe', f:2 }, wohnen:{ n:'Bauland für Wohnungen', f:2.8 }, wald:{ n:'Wald', f:1, fest:1 } },
+  // Was Landkreis und Land gerade wollen. Das wechselt im Lauf der Partie; ids: Projekte, die dann Zuschuss bekommen
+  politik: {
+    anteil:{ land:.25, kreis:.15 }, dauer:{ land:130, kreis:80, kritisch:100 },
+    themen:{
+      klima:{ n:'Klima und Energie', t:'Weg vom Öl, hin zu Sonne und Wind.', ids:['solar','waerme','wind','lade','rad'], energie:1 },
+      familie:{ n:'Familien und Jugend', t:'Dörfer brauchen Kinder, und Kinder brauchen Platz.', ids:['kita','spielplatz','club','skate','sport'] },
+      sicher:{ n:'Sicherheit und Gesundheit', t:'Hilfe muss auch auf dem Dorf schnell da sein.', ids:['wache','arzt','laternen','flutlicht'] },
+      gaeste:{ n:'Tourismus', t:'Brandenburg hat 3.000 Seen. Das soll sich herumsprechen.', ids:['steg','boote','camping','rast','museum','turm'] },
+      arbeit:{ n:'Arbeit und schnelles Netz', t:'Wer hier wohnt, soll auch hier arbeiten können.', ids:['gewerbe','cowork','gruender','glasfaser','hofladen'] },
+      wege:{ n:'Straßen und Bus', t:'Ohne gute Straßen und Busse bleibt das Dorf abgehängt.', ids:['strasse','bus','laternen','rad'] },
+      kern:{ n:'Lebendige Ortskerne', t:'Leere Häuser in der Mitte sind schlechte Werbung.', ids:['platz','markt','buehne','museum'], sanieren:1 },
+      wohnen:{ n:'Bezahlbares Wohnen', t:'Gemeinden sollen wieder selbst Wohnungen bauen.', ids:[], wohnen:1, sanieren:1 },
+    },
+    kritisch:{
+      natur:{ n:'Naturschutz', t:'Am Wasser und im Wald prüft der Kreis jetzt ganz genau.', ids:['wind','steg','boote','camping'] },
+      laerm:{ n:'Lärmschutz', t:'Was laut ist, braucht jetzt ein Gutachten.', ids:['skate','sport','flutlicht','buehne','club'] },
+      flaeche:{ n:'Flächen sparen', t:'Der Kreis will nicht, dass jede Wiese zugebaut wird.', ids:['gewerbe','gruender','camping','lade'] },
+      denkmal:{ n:'Denkmalschutz', t:'Der Kreis entdeckt sein Herz für alte Mauern.', ids:['cowork','solar','platz','wache'] },
+    } },
+  // Der Gemeinderat. ziel und sorge stehen auf der Seite des Mitglieds, die Haltungen kommen aus den echten Abstimmungsregeln
+  rat: {
+    wirtin:{ liste:'Wählergruppe Gastlichkeit', kurz:'Gäste und volle Tische', ziel:'Mürbow soll ein Ort sein, an dem man anhält. Jeder Gast isst irgendwann bei mir.', sorge:'Hohe Steuern und Fabriken, die man bis zur Terrasse riecht.' },
+    wehr:{ liste:'Freie Wähler Feuerwehr', kurz:'Familien und Zusammenhalt', ziel:'Wir brauchen junge Familien, sonst fährt das Löschfahrzeug bald keiner mehr.', sorge:'Dass die Gemeinde ihre Häuser verkauft und am Ende nichts mehr hat.' },
+    sauer:{ liste:'Bürgerliste Ruhe und Ordnung', kurz:'Ruhe und sparsame Kasse', ziel:'Es soll ruhig bleiben, grün und bezahlbar. Und die Hunde gehören an die Leine.', sorge:'Lieferwagen, Baulärm und Steuern auf mein Häuschen.' },
+    mia:{ liste:'Stimme der Jugend', kurz:'Umwelt und etwas los', ziel:'Bezahlbare Wohnungen, saubere Energie und ein Grund, abends rauszugehen.', sorge:'Zäune am See und Gemeindehäuser, die an Investoren gehen.' },
+    radtke:{ liste:'Bauernbund', kurz:'Betriebe und sein Land', ziel:'Betriebe müssen arbeiten können. Und wenn mein Acker Bauland wird, sage ich nicht Nein.', sorge:'Grundsteuer A. Und Parks, wo man Weizen anbauen könnte.' },
+  },
+  themen: { wohnen:'Neues Bauland', gewerbe:'Neue Gewerbeflächen', erholung:'Parks statt Äcker', acker:'Ackerland erhalten', kauf:'Gemeinde kauft Land', verkauf:'Gemeinde verkauft Land', hausverkauf:'Gemeindehäuser verkaufen' },
   // x, y, w, d: Lage auf der Karte. frucht: was auf dem Acker wächst
-  land: [
+  dorfland: [
     { id:'ostfeld', name:'Ostfeld', x:23.4,y:16,w:7.5,d:5, ha:'2,4', wert:3, von:'radtke', nutzung:'acker', frucht:'korn' },
     { id:'suedfeld', name:'Südfeld', x:23.4,y:21.8,w:7.5,d:5, ha:'2,4', wert:2.6, von:'gemeinde', nutzung:'acker', frucht:'acker' },
     { id:'seewiese', name:'Seewiese', x:23.3,y:.9,w:3.6,d:3.4, ha:'0,8', wert:3.4, von:'gemeinde', nutzung:'wiese' },
@@ -37,11 +65,22 @@ const Gemeinde = {
     { id:'genossen', firma:'Wohnglück eG', was:'Bezahlbare Mietwohnungen', text:'Eine Genossenschaft will Wohnungen bauen, die sich auch Mia später leisten kann.', nutzung:'wohnen', bau:'mietshaus', land:['garten','suedfeld','ostfeld'], steuer:.4, fx:{e:12,k:4,u:-2}, laune:{mia:2,wehr:2,wirtin:1,radtke:-1}, merk:{mia:'Vielleicht bleibe ich doch hier. Die Wohnungen sind okay.'} },
     { id:'kruemel', firma:'Großbäckerei Krümelmann', was:'Backfabrik mit Werksverkauf', text:'45 Arbeitsplätze. Und Schrippen für 19 Cent, 600 Meter von deinem Laden.', nutzung:'gewerbe', bau:'halle', schild:'Krümelmann', farbe:'#d8523e', land:['lpg','ostfeld'], steuer:1.3, flag:'kruemel', eigen:1, fx:{w:11,u:-3}, laune:{sauer:3,radtke:2,mia:1,wehr:1,wirtin:0}, merk:{sauer:'19 Cent. Ich sage nichts. Ich kaufe nur.'} },
   ],
+  // Steuern, die eine Gemeinde selbst festlegt. stufen: [Anzeige, Zahl], start: Stufe am Anfang. mehr: Laune im Rat, wenn es teurer wird. lauf: was eine hohe Stufe je Vierteljahr kostet
+  steuern: {
+    grundB:{ n:'Grundsteuer B', kurz:'Häuser und Wohnungen', text:'Zahlen alle, die ein Haus oder eine Wohnung haben. Mieter zahlen sie mit den Nebenkosten.', stufen:[['300 %',300],['400 %',400],['500 %',500]], start:1, mehr:{sauer:-2.5,wehr:-1.5,wirtin:-1,mia:-.5,radtke:-1}, lauf:{sauer:-1,wehr:-.6,wirtin:-.4,mia:-.3,radtke:-.4} },
+    grundA:{ n:'Grundsteuer A', kurz:'Äcker und Höfe', text:'Zahlt die Landwirtschaft für ihre Flächen. In Mürbow heißt das vor allem: Radtke.', stufen:[['200 %',200],['300 %',300],['400 %',400]], start:1, mehr:{radtke:-4.5,sauer:.5,mia:1,wehr:-.5,wirtin:-.3}, lauf:{radtke:-1.4} },
+    gewerbe:{ n:'Gewerbesteuer', kurz:'Betriebe, auch deiner', text:'Zahlen die Betriebe von ihrem Gewinn, auch deine Bäckerei. Niedrige Sätze locken Firmen an. Senkst du sie, redet das Dorf über den Bäcker im Rathaus.', stufen:[['250 %',250],['320 %',320],['400 %',400]], start:1, mehr:{radtke:-2,wirtin:-3,sauer:1,mia:.6,wehr:.3}, lauf:{radtke:-.6,wirtin:-1.2}, wert:{w:-1.2} },
+    hund:{ n:'Hundesteuer', kurz:'60 Hunde', text:'Bringt kaum Geld, aber viel Gesprächsstoff.', stufen:[['30 € im Jahr',30],['50 € im Jahr',50],['90 € im Jahr',90]], start:1, mehr:{sauer:2,wehr:-2,radtke:-1.5,mia:-.6,wirtin:.3}, lauf:{wehr:-.4,radtke:-.3} },
+    zweit:{ n:'Zweitwohnungsteuer', kurz:'Wochenendhäuser', text:'Zahlen Leute, die hier nur ein Wochenendhaus haben. Sie wählen nicht in Mürbow, kaufen aber Kuchen.', stufen:[['keine',0],['10 % der Miete',10],['15 % der Miete',15]], start:0, mehr:{sauer:2,wehr:1.3,mia:1,radtke:-.4,wirtin:-2}, lauf:{wirtin:-.5}, wert:{t:-.6} },
+    gast:{ n:'Gästebeitrag', kurz:'Übernachtungen', text:'Zahlen Gäste für jede Nacht. Das Geld ist für Wege, Badestelle und Feste gedacht.', stufen:[['keiner',0],['1 € je Nacht',1],['2 € je Nacht',2]], start:0, ab:30, mehr:{wirtin:-2.5,sauer:1.5,wehr:.8,mia:.6,radtke:.6}, lauf:{wirtin:-.6}, wert:{t:-.7} },
+  },
   // Gebäude, die der Gemeinde von Anfang an gehören. fix: laufende Kosten, wert: Grundlage für die Sanierung
   gebaeude: {
-    rathaus:{ name:'Rathaus', ort:'gemeinde', z:46, fix:.42, wert:12 }, schuppen:{ name:'Feuerwehrschuppen', ort:'schuppen', z:28, fix:.22, wert:5, weg:'wache' }, speicher:{ name:'Alter Speicher', ort:'speicher', z:20, fix:.2, wert:8, weg:'cowork' },
-    wohnA:{ name:'Gemeindehaus Nr. 7', ort:'h1', z:52, fix:.1, wert:6, miete:.34 }, wohnB:{ name:'Gemeindehaus Nr. 21', ort:'h3', z:34, fix:.12, wert:6, miete:.34 } },
+    rathaus:{ text:'Dein Büro, das Archiv und eine Kaffeemaschine von 1998. Durchs Dach zieht es ein bisschen.', name:'Rathaus', ort:'gemeinde', z:46, fix:.42, wert:12 }, schuppen:{ text:'Hier steht das Löschfahrzeug. Es passt gerade so hinein, wenn alle den Bauch einziehen.', name:'Feuerwehrschuppen', ort:'schuppen', z:28, fix:.22, wert:5, weg:'wache' }, speicher:{ text:'Früher lag hier Getreide, heute wohnen Tauben drin. Die dicken Mauern sind noch gut.', name:'Alter Speicher', ort:'speicher', z:20, fix:.2, wert:8, weg:'cowork' },
+    wohnA:{ text:'Zwei Wohnungen, beide vermietet. Die Mieter mögen den Garten und das Haus fast genauso.', name:'Gemeindehaus Nr. 7', ort:'h1', z:52, fix:.1, wert:6, miete:.34 }, wohnB:{ text:'Zwei Wohnungen, beide vermietet. Die Heizung klopft nachts, manchmal im Takt.', name:'Gemeindehaus Nr. 21', ort:'h3', z:34, fix:.12, wert:6, miete:.34 } },
   // Diese Dorfprojekte sind Gebäude mit Unterhalt und Zustand; alles andere kostet pauschal
   betrieb: { wache:.3, kita:.42, club:.2, sport:.18, museum:.2, arzt:.12, cowork:.2, gewerbe:.16, gruender:.24, waerme:.2, buehne:.1 },
 };
+// Zu den neun Grundstücken mit eigener Geschichte kommt das übrige freie Land aus dem Flurplan
+Gemeinde.land = [...Gemeinde.dorfland, ...(typeof module!=='undefined'&&typeof require!=='undefined' ? (()=>{ try { return require('./flur.js'); } catch { return { land:[] }; } })() : Flur).land];
 if (typeof module!=='undefined') module.exports=Gemeinde;
