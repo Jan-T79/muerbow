@@ -1,10 +1,12 @@
-// Spiellogik ohne Oberfläche. g = Gemeindekasse in 10.000 €, p = Bäckerei in 1.000 €.
+// Spiellogik ohne Oberfläche, die Zeit läuft tageweise. g = Gemeindekasse in 10.000 €, p = Bäckerei in 1.000 €.
 const Spiel = (() => {
   const node=typeof module!=='undefined', B = node ? require('./bauwerke.js') : Bauwerke, { gross:EREIGNISSE, post:POST } = node ? require('./ereignisse.js') : Ereignisse;
   const QUARTALE = ['Sommer 2026','Herbst 2026','Winter 2026/27','Frühjahr 2027','Sommer 2027','Herbst 2027','Winter 2027/28','Frühjahr 2028','Sommer 2028','Herbst 2028','Winter 2028/29','Frühjahr 2029'];
-  const ABENDE = 4, NACHRICHTEN = 2;
+  // Ein Vierteljahr hat im Spiel 30 Tage, ein Monat 10. Nach 360 Tagen ist Wahl.
+  const VJ = 30, ENDE = QUARTALE.length*VJ, MONATE = ['Juli','August','September','Oktober','November','Dezember','Januar','Februar','März','April','Mai','Juni'];
+  const TRUPPS = 2, DAUER = { besuch:4, haushalt:5, backen:4, sprechen:5, antrag:4 }, EU_TAGE = 20, FRIST = 26;
   // Stellschrauben für die Schwierigkeit
-  const SCHWER = { grund:3.1, jeQuartal:.35, neid:.6, neidAb:5, vergessenNach:3, vergessen:4, laden:2, stolz:.05, stolzMax:2.2, ignoriert:4, ein:2.6, einW:.035, marge:.88, fix:6.2, sockel:12, vertrauen:.62, entw:.14 };
+  const SCHWER = { grund:3.3, jeQuartal:.35, neid:.6, neidAb:5, vergessenNach:3, vergessen:4, laden:2, stolz:.05, stolzMax:2.2, ignoriert:4, verpasst:8, besuch:2, ein:2.6, einW:.035, marge:.88, fix:6.2, sockel:12, vertrauen:.62, entw:.14 };
   // Wer grummelt, wenn jemand anderes viel bekommt
   const NEID = { wirtin:'radtke', radtke:'sauer', sauer:'mia', mia:'sauer', wehr:'wirtin' };
   const LEUTE = {
@@ -21,17 +23,20 @@ const Spiel = (() => {
   };
   const ids=Object.keys(LEUTE), PROJEKTE=B.dorf, AUSBAU=B.baeckerei, proj=id=>PROJEKTE.find(x=>x.id===id), aus=id=>AUSBAU.find(x=>x.id===id);
   const je=f=>Object.fromEntries(ids.map(id=>[id,f(id)]));
+  const FUNDE = {
+    huhn: { t:'Huhn eingefangen!', fx:{v:{radtke:1.5}} }, katze: { t:'Erikas Katze ist wieder da.', fx:{v:{sauer:1.5}} }, ball: { t:'Der Ball ist zurück im Spiel.', fx:{v:{mia:1.5}} },
+    muell: { t:'Alles wieder sauber.', fx:{u:.6,v:{sauer:.6}} }, geld: { t:'Fünfhundert Euro im Laub gefunden!', fx:{p:.5} }, korb: { t:'Picknickkorb zurückgebracht.', fx:{t:.6,v:{wirtin:1}} } };
 
-  const neu = (zuletzt=[]) => ({ v:3, zuletzt, ev:null, wahlen:{}, post:[], gelesen:[], q:0, phase:'intro', abende:ABENDE, g:20, p:12, w:18, k:16, t:9, u:14, e:412, r:6,
+  const neu = (zuletzt=[]) => ({ v:4, zuletzt, wahlen:{}, offen:[], gelesen:[], tag:0, q:0, phase:'intro', g:20, p:12, w:18, k:16, t:9, u:14, e:412, zu:0, r:6,
     vertrauen:{ wirtin:46, wehr:46, sauer:36, mia:38, radtke:36 }, merk:je(()=>[]), beachtet:je(()=>0),
-    gebaut:{}, ausbau:{}, eu:{}, euB:{}, euZahl:0, flags:{}, preis:'normal', getan:{}, folge:null, bericht:null });
+    gebaut:{}, ausbau:{}, bau:[], ich:null, eu:{}, euB:{}, euZahl:0, flags:{}, preis:'normal', getan:{}, fund:null, einmal:{} });
 
   const klemm = (x,a=0,b=100) => Math.max(a, Math.min(b, x)), wert = (x,s) => typeof x==='function' ? x(s) : x;
   // wendet Wirkungen an und gibt zurück, was sich wirklich geändert hat
   function wirke(s, fx) {
     const d = { v:{} };
     for (const [key,x] of Object.entries(fx||{})) {
-      if (key==='v') { for (const [id,y] of Object.entries(x)) { const alt=s.vertrauen[id], z=y>0&&alt>50 ? y*Math.max(.25,1-(alt-50)/45) : y; s.vertrauen[id]=klemm(alt+z); if (y>=2) s.beachtet[id]=s.q; d.v[id]=s.vertrauen[id]-alt; } continue; }
+      if (key==='v') { for (const [id,y] of Object.entries(x)) { const alt=s.vertrauen[id], z=y>0&&alt>50 ? y*Math.max(.25,1-(alt-50)/45) : y; s.vertrauen[id]=klemm(alt+z); if (y>=2) s.beachtet[id]=s.tag; d.v[id]=s.vertrauen[id]-alt; } continue; }
       const alt=s[key], z='wktu'.includes(key)&&x>0&&alt>45 ? x*Math.max(.35,1-(alt-45)/70) : x;
       s[key] = key==='g'||key==='p' ? alt+x : key==='e' ? Math.max(0,alt+x) : klemm(alt+z); d[key]=s[key]-alt;
     }
@@ -45,66 +50,82 @@ const Spiel = (() => {
   const merke = (s,m) => { for (const [id,t] of Object.entries(m||{})) s.merk[id].unshift({ q:s.q, t }); };
   const zahlbar = (s,fx) => (fx.g||0)>=0 || s.g+fx.g>=0;
 
-  const ereignis = s => EREIGNISSE.find(e=>e.id===s.ev), nachricht = id => POST.find(x=>x.id===id);
+  const suche = o => (o.art==='gross'?EREIGNISSE:POST).find(x=>x.id===o.id);
   const passt = (s,e) => s.q>=(e.von??0) && s.q<=(e.bis??QUARTALE.length-1) && (!e.zeit||QUARTALE[s.q].startsWith(e.zeit)) && (!e.wenn||e.wenn(s));
-  const moeglich = s => EREIGNISSE.filter(e=>!(e.id in s.wahlen) && passt(s,e));
   function lose(s,topf,gewicht) { const l=topf.map(e=>({ e, x:gewicht(e)*(s.zuletzt.includes(e.id)?.2:1) })); let z=Math.random()*l.reduce((n,x)=>n+x.x,0); return (l.find(x=>(z-=x.x)<0)||l[l.length-1]).e; }
-  function ziehe(s) {
-    s.ev=lose(s, moeglich(s), e=>e.wenn?5:e.zeit?2:1).id; s.post=[];
-    while (s.post.length<NACHRICHTEN) { const topf=POST.filter(n=>!s.gelesen.includes(n.id)&&passt(s,n)&&!s.post.some(x=>nachricht(x.id).wer===n.wer)); if (!topf.length) break; const n=lose(s,topf,n=>n.wenn?3:1); s.post.push({ id:n.id, antwort:null }); s.gelesen.push(n.id); }
+  function melde(s,art) {
+    const topf = art==='gross' ? EREIGNISSE.filter(e=>!(e.id in s.wahlen)&&passt(s,e)) : POST.filter(n=>!s.gelesen.includes(n.id)&&passt(s,n)&&!s.offen.some(o=>suche(o).wer===n.wer));
+    if (!topf.length) return null;
+    const e=lose(s,topf,art==='gross' ? e=>e.wenn?5:e.zeit?2:1 : n=>n.wenn?3:1); if (art==='post') s.gelesen.push(e.id);
+    const o={ art, id:e.id, wer:e.wer, bis:s.tag+FRIST }; s.offen.push(o); return o;
   }
-  const lade = s => s && s.v===3 ? s : null;
+  // Spielstände aus Version 2 laufen weiter
+  function lade(s) {
+    if (!s || s.v===4) return s||null;
+    if (s.v!==3) return null;
+    const n={ ...neu(s.zuletzt), ...s, v:4, tag:s.q*VJ, offen:[], bau:[], ich:null, getan:{}, zu:0, fund:null, einmal:{} };
+    n.beachtet=je(id=>s.beachtet[id]*VJ); n.phase={ intro:'intro', wahl:'wahl', pleite:'pleite' }[s.phase]||'spiel'; if (n.flags.versprochenIn!=null) n.flags.versprochenIn*=VJ;
+    for (const l of [n.eu,n.euB]) for (const id in l) if (l[id]==='offen') l[id]=n.tag+10;
+    for (const x of ['ev','post','folge','bericht','abende']) delete n[x];
+    return n;
+  }
 
+  // Antworten auf große Geschichten und kleine Nachrichten. Gibt Text und Wirkung zurück.
   const kannWahl = (s,w) => zahlbar(s,wert(w.fx,s));
-  function waehle(s,i) {
-    const ev=ereignis(s), w=ev.wahl[i];
-    if (s.phase!=='ereignis' || !w || !kannWahl(s,w)) return false;
+  function antworte(s,o,i) {
+    const ev=suche(o), nr=s.offen.indexOf(o); if (s.phase!=='spiel' || nr<0) return null;
+    if (o.art==='post') { const a=ev.a[i]; if (!a||!zahlbar(s,a[1])) return null; s.offen.splice(nr,1); return { wahl:a[0], text:a[2], d:wirke(s,a[1]) }; }
+    const w=ev.wahl[i]; if (!w||!kannWahl(s,w)) return null;
     const text=wert(w.folge,s), fx=wert(w.fx,s), d=neid(s, fx, wirke(s,fx));
-    if (w.flag && !(w.flag==='versprechen'&&s.gebaut.club)) s.flags[w.flag]=true; if (w.weg) s.flags[w.weg]=false; if (w.ausbau) s.ausbau[w.ausbau]=true;
-    if (w.flag==='versprechen') s.flags.versprochenIn=s.q;
-    merke(s,w.merk); s.wahlen[ev.id]=i; s.folge={ titel:ev.titel, wahl:w.t, text, d }; s.phase='planen';
-    return true;
-  }
-  function antworte(s,nr,i) {
-    const x=s.post[nr], n=x&&nachricht(x.id), a=n&&n.a[i];
-    if (s.phase!=='planen' || !a || x.antwort!==null || !zahlbar(s,a[1])) return null;
-    x.antwort=i; const d=wirke(s,a[1]); x.d=d; return d;
+    if (w.flag && !(w.flag==='versprechen'&&s.gebaut.club)) s.flags[w.flag]=true; if (w.weg) s.flags[w.weg]=false; if (w.ausbau) { s.ausbau[w.ausbau]=true; s.bau=s.bau.filter(b=>!(b.back&&b.id===w.ausbau)); }
+    if (w.flag==='versprechen') s.flags.versprochenIn=s.tag;
+    merke(s,w.merk); s.wahlen[ev.id]=i; s.offen.splice(nr,1); return { wahl:w.t, text, d };
   }
 
-  // Bauen: Voraussetzungen und EU-Geld
+  // Bauen: Voraussetzungen, Bautrupps, EU-Geld
   const fehlt = (s,p) => [...(p.braucht||[]).filter(id=>!s.gebaut[id]).map(id=>proj(id).name), ...(p.brauchtB||[]).filter(id=>!s.ausbau[id]).map(id=>aus(id).name)];
   const preis = (s,p,liste) => liste[p.id]==='ja' ? p.kosten*(1-p.eu/100) : p.kosten;
   const kostet = (s,p) => preis(s,p,s.eu), kostetB = (s,a) => preis(s,a,s.euB);
-  function baue(s,id,ort) {
-    const p=proj(id), o=p.orte ? p.orte.find(x=>x.id===ort) : p, k=kostet(s,p);
-    if (s.phase!=='planen' || !o || s.gebaut[id] || s.abende<1 || s.g<k || fehlt(s,p).length) return null;
-    s.abende--; s.gebaut[id]=ort||true; s.g-=k; if (s.eu[id]==='ja') s.euZahl++;
-    const d=neid(s,o.fx,wirke(s,o.fx)); d.g=-k; if (o.flag) s.flags[o.flag]=true; merke(s,o.merk);
-    if (id==='club' && s.flags.versprechen) { s.flags.versprechen=false; const x=wirke(s,{v:{mia:8}}); d.v.mia=(d.v.mia||0)+x.v.mia; merke(s,{mia:'Versprochen und gehalten. Kommt nicht oft vor.'}); }
-    return d;
+  const dauer = (p,back) => Math.round(back ? 3+p.kosten*.6 : 5+p.kosten*.8), baut = (s,id,back) => s.bau.find(b=>b.id===id&&!!b.back===!!back);
+  const frei = (s,back) => (back?1:TRUPPS)-s.bau.filter(b=>!!b.back===!!back).length;
+  // null = geht, sonst der Grund
+  function hindert(s,p,back) {
+    if (fehlt(s,p).length) return 'fehlt'; if (frei(s,back)<1) return 'trupp'; if (typeof (back?s.euB:s.eu)[p.id]==='number') return 'eu';
+    return (back?s.p-kostetB(s,p):s.g-kostet(s,p))<0 ? 'geld' : null;
   }
-  function baueAus(s,id) {
-    const a=aus(id), k=kostetB(s,a);
-    if (s.phase!=='planen' || s.ausbau[id] || s.p<k || fehlt(s,a).length) return null;
-    s.ausbau[id]=true; if (s.euB[id]==='ja') s.euZahl++; const d=wirke(s,a.fx); d.p=-k; s.p-=k; return d;
+  function baue(s,id,ort,back) {
+    const p=back?aus(id):proj(id); if (s.phase!=='spiel' || (back?s.ausbau:s.gebaut)[id] || baut(s,id,back) || hindert(s,p,back) || (p.orte&&!p.orte.some(o=>o.id===ort))) return false;
+    if (back) s.p-=kostetB(s,p); else s.g-=kostet(s,p);
+    s.bau.push({ id, back:!!back, ort:ort||null, von:s.tag, bis:s.tag+dauer(p,back) }); return true;
   }
-  // Antrag kostet einen Abend, die Zusage kommt im nächsten Quartal
-  function beantrage(s,id,baeckerei) {
-    const p=baeckerei?aus(id):proj(id), l=baeckerei?s.euB:s.eu;
-    if (s.phase!=='planen' || !p.eu || l[id] || s.abende<1 || (baeckerei?s.ausbau:s.gebaut)[id] || s.q>=QUARTALE.length-1) return null;
-    s.abende--; l[id]='offen'; return baeckerei ? wirke(s,{r:5}) : { v:{} };
+  function fertig(s,b) {
+    if (b.back) { const a=aus(b.id); s.ausbau[b.id]=true; if (s.euB[b.id]==='ja') s.euZahl++; return { art:'ausbau', id:b.id, t:a.name+' ist fertig!', d:wirke(s,a.fx) }; }
+    const p=proj(b.id), o=p.orte ? p.orte.find(x=>x.id===b.ort) : p; s.gebaut[b.id]=b.ort||true; if (s.eu[b.id]==='ja') s.euZahl++;
+    const d=neid(s,o.fx,wirke(s,o.fx)); if (o.flag) s.flags[o.flag]=true; merke(s,o.merk);
+    if (b.id==='club' && s.flags.versprechen) { s.flags.versprechen=false; const x=wirke(s,{v:{mia:8}}); d.v.mia=(d.v.mia||0)+x.v.mia; merke(s,{mia:'Versprochen und gehalten. Kommt nicht oft vor.'}); }
+    return { art:'gebaut', id:b.id, t:p.name+' ist fertig!', d };
   }
 
-  const AKTIONEN = { haushalt:{g:1,v:{radtke:1}}, backen:{p:2.5}, sprechen:{r:-4,v:{wirtin:1,wehr:1,sauer:2,mia:1,radtke:1}}, spende:{p:-4,k:2,r:-7,v:{wehr:3,sauer:2,mia:2}} };
-  function aktion(s,id) {
-    if (s.phase!=='planen' || s.getan[id] || (id==='spende'&&s.p<4)) return null;
-    if (id!=='spende') { if (s.abende<1) return null; s.abende--; }
-    s.getan[id]=1; return wirke(s, AKTIONEN[id]);
+  // Was du selbst tust: immer nur eine Sache auf einmal, jede dauert ein paar Tage
+  const AKTIONEN = { haushalt:{g:.9,v:{radtke:1}}, backen:{p:2.2}, sprechen:{r:-4,v:{wirtin:1,wehr:1,sauer:2,mia:1,radtke:1}}, spende:{p:-4,k:2,r:-7,v:{wehr:3,sauer:2,mia:2}} };
+  const wieder = (s,was) => Math.max(0,(s.getan[was]??-99)+VJ-s.tag);
+  const kannIch = (s,was) => s.phase==='spiel' && !s.ich && !wieder(s,was);
+  function tue(s,was,x) {
+    if (was==='spende') { if (s.phase!=='spiel'||wieder(s,was)||s.p<4) return false; s.getan.spende=s.tag; return wirke(s,AKTIONEN.spende); }
+    const schl=was==='besuch'?'b_'+x:was; if (!kannIch(s,schl)||!(was in DAUER)||was==='antrag'||(was==='besuch'&&!LEUTE[x])) return false;
+    s.getan[schl]=s.tag; s.ich={ was, x, von:s.tag, bis:s.tag+DAUER[was] }; return true;
   }
-  function besuche(s,id) {
-    if (s.phase!=='planen' || s.abende<1 || s.getan['b_'+id]) return null;
-    s.abende--; s.getan['b_'+id]=1; return wirke(s, { r: id==='sauer' ? -4 : -1, v:{ [id]:9 } });
+  function beantrage(s,id,back) {
+    const p=back?aus(id):proj(id), l=back?s.euB:s.eu;
+    if (s.phase!=='spiel' || !p.eu || l[id]!=null || s.ich || (back?s.ausbau:s.gebaut)[id] || baut(s,id,back) || s.tag+DAUER.antrag+EU_TAGE>=ENDE) return false;
+    s.ich={ was:'antrag', x:id, back:!!back, von:s.tag, bis:s.tag+DAUER.antrag }; return true;
   }
+  function getan(s,i) {
+    if (i.was==='antrag') { (i.back?s.euB:s.eu)[i.x]=s.tag+EU_TAGE; return { art:'ich', was:i.was, t:'Antrag ist abgeschickt. 48 Seiten!', d:i.back?wirke(s,{r:4}):{v:{}} }; }
+    if (i.was==='besuch') return { art:'ich', was:i.was, wer:i.x, t:`Schöner Abend bei ${LEUTE[i.x].name.split(' ')[0]}.`, d:wirke(s,{ r:i.x==='sauer'?-4:-1, v:{ [i.x]:SCHWER.besuch } }) };
+    return { art:'ich', was:i.was, t:{ haushalt:'Drei Faxverträge gekündigt.', sprechen:'Es ging vor allem um Hecken.', backen:'Lange Nacht, volle Kasse.' }[i.was], d:wirke(s,AKTIONEN[i.was]) };
+  }
+  function hebeAuf(s) { if (!s.fund) return null; const f=FUNDE[s.fund.id]; s.fund=null; return { t:f.t, d:wirke(s,f.fx) }; }
 
   // Bäckerei: Posten einzeln, damit man sieht, woher das Geld kommt
   function backbilanz(s) {
@@ -119,34 +140,37 @@ const Spiel = (() => {
   }
   const einnahmen = s => SCHWER.ein + s.w*SCHWER.einW + s.t*.025 + Math.max(0,s.e-390)*.012 + PROJEKTE.reduce((n,p)=>n+(s.gebaut[p.id]?(p.ein||0)-.12:0),0);
   const betriebswert = s => s.p + AUSBAU.reduce((n,a)=>n+(s.ausbau[a.id]?a.kosten*.6:0),0);
+  const zuzug = s => klemm((s.w-34)/8+(s.k-26)/14+(s.t-15)/30+(s.u-20)/30,-5,8);
 
-  function beende(s) {
-    if (s.phase!=='planen') return false;
-    const vor={ ...s.vertrauen }, b=backbilanz(s), ein=einnahmen(s), noten=[], weg=[], alle=x=>{ for (const id of ids) s.vertrauen[id]=klemm(s.vertrauen[id]+x); };
-    s.p+=b.gewinn; s.g+=ein;
-    for (const x of s.post) if (x.antwort===null) { const id=nachricht(x.id).wer; s.vertrauen[id]=klemm(s.vertrauen[id]-SCHWER.ignoriert); noten.push(`${LEUTE[id].name} wartet noch auf deine Antwort.`); }
-    for (const [l,z] of [[s.eu,proj],[s.euB,aus]]) for (const id in l) if (l[id]==='offen') { l[id]='ja'; noten.push(`Die EU zahlt ${z(id).eu} % für „${z(id).name}“!`); }
-    const zuzug=Math.round(klemm((s.w-34)/8+(s.k-26)/14+(s.t-15)/30+(s.u-20)/30,-5,8)); s.e+=zuzug;
-    if (zuzug<0) noten.push(`${-zuzug} Leute sind weggezogen. Es fehlt Arbeit.`); else if (zuzug>0) noten.push(`${zuzug} Leute sind nach Mürbow gezogen.`);
-    for (const id of ids) { const v=s.vertrauen[id]; s.vertrauen[id]=klemm(v-s.r/22*(id==='sauer'?1.4:1)-SCHWER.grund-s.q*SCHWER.jeQuartal-Math.max(0,v-55)*.05); }
-    for (const k of ['w','k','t','u']) s[k]=klemm(s[k]-.8-Math.max(0,s[k]-50)*.02);
-    if (s.q===3) noten.push('Die Leute erwarten jetzt mehr von dir.');
-    for (const id of ids) if (s.q-s.beachtet[id]>=SCHWER.vergessenNach) { s.vertrauen[id]=klemm(s.vertrauen[id]-SCHWER.vergessen); weg.push(LEUTE[id].name.split(' ')[0]); }
-    if (weg.length) noten.push(`Fühlt sich vergessen: ${weg.join(', ')}.`);
-    if (s.p<3) { alle(-SCHWER.laden); noten.push('Dir fehlt Geld für Mehl. Das Dorf macht sich Sorgen.'); }
-    const stolz=s.r<20 ? klemm((betriebswert(s)-24)*SCHWER.stolz,0,SCHWER.stolzMax) : 0;
-    if (stolz) { alle(stolz); if (stolz>=1) noten.push('Das Dorf ist stolz auf deine Bäckerei.'); }
-    if (s.r>=30) noten.push('Alle reden über deine Geschäfte. Das kostet Vertrauen.');
-    if (s.preis==='billig') wirke(s,{v:{sauer:1.9,mia:1,wehr:1}}); if (s.preis==='teuer') { wirke(s,{r:1,v:{sauer:-2.5,mia:-1.2,wehr:-1}}); noten.push('Erika postet deine Preise. Mit Foto.'); }
-    s.r=klemm(s.r-2);
-    if (s.flags.versprechen && s.q-s.flags.versprochenIn>=3) { s.flags.versprechen=false; wirke(s,{r:5,v:{mia:-22,sauer:-3}}); merke(s,{mia:'Du hast einen Jugendclub versprochen. Ich habe den Screenshot noch.'}); noten.push('Der versprochene Jugendclub fehlt. Mia ist enttäuscht.'); }
-    s.bericht={ quartal:QUARTALE[s.q], backen:b.gewinn, gemeinde:ein, zuzug, noten, vertrauen:je(id=>s.vertrauen[id]-vor[id]) };
-    s.folge=null;
-    if (s.p<-6) { s.phase='pleite'; return true; }
-    s.q++; s.phase = s.q>=QUARTALE.length ? 'wahl' : 'bericht';
-    return true;
+  // Ein Tag vergeht. Gibt zurück, was passiert ist.
+  function tag(s) {
+    if (s.phase!=='spiel') return [];
+    const m=[], f=1/VJ, plus=(id,x)=>{ s.vertrauen[id]=klemm(s.vertrauen[id]+x); }, alle=x=>ids.forEach(id=>plus(id,x)), einmal=(k,t)=>{ if (!s.einmal[k]) { s.einmal[k]=1; m.push({ art:'hinweis', t }); } };
+    s.tag++; s.q=Math.min(QUARTALE.length-1,Math.floor(s.tag/VJ));
+    s.p+=backbilanz(s).gewinn*f; s.g+=einnahmen(s)*f;
+    for (const b of s.bau.filter(b=>s.tag>=b.bis)) { s.bau.splice(s.bau.indexOf(b),1); m.push(fertig(s,b)); }
+    if (s.ich && s.tag>=s.ich.bis) { const i=s.ich; s.ich=null; m.push(getan(s,i)); }
+    for (const [l,z,back] of [[s.eu,proj],[s.euB,aus,true]]) for (const id in l) if (typeof l[id]==='number' && s.tag>=l[id]) { l[id]='ja'; m.push({ art:'eu', id, back:!!back, t:`Die EU zahlt ${z(id).eu} % für „${z(id).name}“!`, d:{v:{}} }); }
+    s.zu+=zuzug(s)*f; const z=Math.trunc(s.zu); if (z) { s.zu-=z; s.e+=z; }
+    for (const id of ids) { const v=s.vertrauen[id]; plus(id,-f*(s.r/22*(id==='sauer'?1.4:1)+SCHWER.grund+s.tag/VJ*SCHWER.jeQuartal+Math.max(0,v-55)*.05)); }
+    for (const k of ['w','k','t','u']) s[k]=klemm(s[k]-f*(.8+Math.max(0,s[k]-50)*.02));
+    for (const id of ids) { const lang=s.tag-s.beachtet[id]; if (lang>=SCHWER.vergessenNach*VJ) { plus(id,-SCHWER.vergessen*f); if (lang===SCHWER.vergessenNach*VJ) m.push({ art:'traurig', wer:id, t:`${LEUTE[id].name.split(' ')[0]} fühlt sich vergessen.` }); } }
+    if (s.p<3) { alle(-SCHWER.laden*f); einmal('mehl','Dir fehlt Geld für Mehl. Back eine Nacht durch!'); } else if (s.p>6) delete s.einmal.mehl;
+    if (s.r<20) { const stolz=klemm((betriebswert(s)-24)*SCHWER.stolz,0,SCHWER.stolzMax); alle(stolz*f); if (stolz>=1) einmal('stolz','Das Dorf ist stolz auf deine Bäckerei.'); }
+    if (s.r>=30) einmal('gerede','Alle reden über deine Geschäfte. Das kostet Vertrauen.'); else if (s.r<22) delete s.einmal.gerede;
+    if (s.preis==='billig') { plus('sauer',1.6*f); plus('mia',.8*f); plus('wehr',.8*f); } if (s.preis==='teuer') { s.r=klemm(s.r+f); plus('sauer',-2.5*f); plus('mia',-1.2*f); plus('wehr',-f); }
+    s.r=klemm(s.r-2*f);
+    if (s.flags.versprechen && s.tag-s.flags.versprochenIn>=3*VJ) { s.flags.versprechen=false; wirke(s,{r:5,v:{mia:-22,sauer:-3}}); merke(s,{mia:'Du hast einen Jugendclub versprochen. Ich habe den Screenshot noch.'}); m.push({ art:'traurig', wer:'mia', t:'Der versprochene Jugendclub fehlt. Mia ist enttäuscht.' }); }
+    for (const o of s.offen.filter(o=>s.tag>=o.bis)) { s.offen.splice(s.offen.indexOf(o),1); if (o.art==='gross') s.wahlen[o.id]=-1; plus(o.wer,-(o.art==='gross'?SCHWER.verpasst:SCHWER.ignoriert)); m.push({ art:'traurig', wer:o.wer, t:`${LEUTE[o.wer].name.split(' ')[0]} hat umsonst auf dich gewartet.` }); }
+    const t=s.tag%VJ, art={ 2:'gross', 11:'post', 20:'post' }[t];
+    if (art && s.tag<ENDE-6) { const o=melde(s,art); if (o) m.push({ art:'anliegen', o }); }
+    if (s.fund && s.tag>=s.fund.bis) s.fund=null;
+    if (!s.fund && s.tag>4 && Math.random()<.1) { const l=Object.keys(FUNDE); s.fund={ id:l[Math.floor(Math.random()*l.length)], ort:Math.floor(Math.random()*12), bis:s.tag+9 }; }
+    if (s.tag===ENDE-VJ) m.push({ art:'hinweis', t:'In drei Monaten ist Wahl!' });
+    if (s.p<-6) { s.phase='pleite'; m.push({ art:'ende' }); } else if (s.tag>=ENDE) { s.phase='wahl'; m.push({ art:'ende' }); }
+    return m;
   }
-  function weiter(s) { if (s.phase==='intro'||s.phase==='bericht') { s.phase='ereignis'; ziehe(s); s.abende=ABENDE; s.getan={}; s.bericht=null; return true; } return false; }
+  const datum = s => { const t=Math.min(s.tag,ENDE-1), m=Math.floor(t/10); return { monat:MONATE[m%12], jahr:2026+Math.floor((m+6)/12), zeit:QUARTALE[Math.floor(t/VJ)].split(' ')[0] }; };
 
   const mittel = s => ids.reduce((n,id)=>n+s.vertrauen[id],0)/5, entwicklung = s => (s.w+s.k+s.t+s.u)/4;
   function wahl(s) {
@@ -157,6 +181,6 @@ const Spiel = (() => {
       : (reich&&s.r>=30?'Reich geworden, abgewählt':blueht?'Das Dorf blüht, dein Stuhl ist weg':reich?'Dann eben nur noch Bäcker':'Zurück an den Ofen');
     return { anteil, sieg, gegner, freund, reich, blueht, titel };
   }
-  return { SCHWER, QUARTALE, ABENDE, LEUTE, PROJEKTE, AUSBAU, GRUPPEN:B.gruppen, EREIGNISSE, POST, AKTIONEN, neu, lade, wert, zahlbar, ereignis, nachricht, kannWahl, waehle, antworte, fehlt, kostet, kostetB, baue, baueAus, beantrage, aktion, besuche, backbilanz, einnahmen, betriebswert, beende, weiter, mittel, entwicklung, wahl };
+  return { SCHWER, QUARTALE, VJ, ENDE, TRUPPS, DAUER, LEUTE, PROJEKTE, AUSBAU, GRUPPEN:B.gruppen, EREIGNISSE, POST, AKTIONEN, FUNDE, neu, lade, wert, zahlbar, suche, kannWahl, antworte, fehlt, kostet, kostetB, dauer, baut, frei, hindert, baue, tue, kannIch, wieder, beantrage, hebeAuf, backbilanz, einnahmen, betriebswert, zuzug, tag, datum, mittel, entwicklung, wahl, proj, aus };
 })();
 if (typeof module!=='undefined') module.exports=Spiel;
