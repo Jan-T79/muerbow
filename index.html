@@ -12,175 +12,195 @@
 :root{color-scheme:light dark;--bg:light-dark(#c5362b,#5c1712);--auf:light-dark(#fff,#fdeee6);--karte:light-dark(#fffdf8,#2b1b19);--ink:light-dark(#2b1916,#f7e9e0);--leise:light-dark(#6d5650,#cbb2a8);--linie:light-dark(#ead9c6,#4b332e);--weizen:light-dark(#f8dfa3,#4a3520);--akzent:light-dark(#1d5788,#8cc4ee);--knopf:light-dark(#1d5788,#2d6fa3);--gut:light-dark(#256b35,#8fd49b);--schlecht:light-dark(#b02318,#ff9d8f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Asap,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3,p,ul{margin:0}h1,h2{font-family:"Oleo Script",Georgia,serif;font-weight:700;line-height:1.08}
-h2{font-size:clamp(28px,4vw,38px)}h3{font-size:18px;line-height:1.25}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Asap,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}ul{list-style:none;padding:0}h1,h2{font-family:"Oleo Script",Georgia,serif;font-weight:700;line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,38px)}h3{font-size:18px;line-height:1.25}
 button{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:not-allowed}
-:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}header :focus-visible,#leute :focus-visible{outline-color:#fff}
-.breit{max-width:1240px;margin:auto;padding-inline:16px}
-header .breit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding-block:10px;color:var(--auf)}
-h1{font-size:clamp(28px,4.400vw,40px)}
-#zeit{font-weight:600}#knoepfe{display:flex;flex-wrap:wrap;gap:0 18px}#knoepfe button{background:none;border:0;color:var(--auf);text-decoration:underline;min-height:44px;padding:0 4px}
-#dorf{overflow-x:auto;scrollbar-width:none;background:#7fb45f}#dorf svg{display:block;width:100%;min-width:1300px}
-#stand{background:var(--weizen)}#stand .breit{display:flex;flex-wrap:wrap;gap:8px 26px;padding-block:12px;justify-content:space-between}
-#stand div{display:grid}#stand b{font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}#stand span{font-size:14px;color:var(--leise)}
-#leute{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding-block:18px 6px}
+:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}#leute :focus-visible,footer :focus-visible{outline-color:#fff}
+.nur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.z{width:1.25em;height:1.25em;flex:none;vertical-align:-.25em}
+.breit{max-width:940px;margin:auto;padding-inline:16px}
+header .breit{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 20px;padding-block:8px;color:var(--auf)}
+h1{font-size:clamp(25px,4.400vw,38px)}#zeit{font-weight:600;font-size:16px}
+#dorf{overflow-x:auto;scrollbar-width:none;background:#7fb45f}#dorf svg{display:block;width:100%;min-width:1080px}
+#stand{background:var(--weizen)}#stand .breit{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;padding-block:10px}
+#stand b{display:block;font-size:clamp(16px,2.500vw,22px);line-height:1.2;font-variant-numeric:tabular-nums}#stand span{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--leise)}
+#leute{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-block:14px 2px}
 #leute button{background:none;border:0;padding:0;color:var(--auf);text-align:center;font-size:14px;font-weight:600;line-height:1.2}
-.kopf{display:block;width:min(100%,84px);margin:0 auto 6px;border-radius:50%;overflow:hidden;border:3px solid #fff}.kopf svg{display:block}
+.kopf{display:block;width:min(100%,80px);margin:0 auto 5px;border-radius:50%;overflow:hidden;border:3px solid #fff}.kopf svg{display:block}
 #leute button[aria-expanded=true] .kopf{border-color:var(--weizen);box-shadow:0 0 0 4px #fff6}
-.balken{display:block;height:8px;border-radius:4px;background:#0004;margin:6px auto 0;max-width:110px;overflow:hidden}.balken i{display:block;height:100%;background:#fff}
-main{padding-block:14px 48px;display:grid;gap:16px}
-.karte{background:var(--karte);border-radius:14px;padding:clamp(18px,3vw,30px)}
-.karte>p,.text{max-width:66ch}.leise{color:var(--leise)}.klein{font-size:14.500px}
-.fall{display:grid;grid-template-columns:112px minmax(0,1fr);gap:22px}.fall>.kopf{width:112px;margin:0;border:0;align-self:start}
+.balken{display:block;height:8px;border-radius:4px;background:#0004;margin:5px auto 0;max-width:80px;overflow:hidden}.balken i{display:block;height:100%;background:#fff}
+main{padding-block:14px 32px;display:grid;gap:14px;scroll-margin-top:0}
+.karte{background:var(--karte);border-radius:18px;padding:clamp(18px,3vw,28px)}.leise{color:var(--leise)}.klein{font-size:16px}
+.geschichte{padding:0;overflow:clip}.geschichte>div{padding:clamp(18px,3vw,28px)}.szene{display:block;width:100%;height:auto}
+.text{font-size:20px;line-height:1.45;margin-top:10px;max-width:34em}
 .wahl{display:grid;gap:10px;margin-top:18px}
-.wahl button{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between;align-items:center;text-align:left;min-height:54px;padding:12px 18px;border:2px solid var(--knopf);border-radius:10px;background:none;font-weight:600;font-size:17px}
-.wahl button:hover:not(:disabled){background:var(--knopf);color:#fff}.wahl button:hover:not(:disabled) small{color:#fff}.wahl button:disabled{border-color:var(--linie);color:var(--leise)}.wahl small{font-weight:400;font-size:14.500px;color:var(--leise)}
-.haupt{background:var(--knopf);color:#fff;border:0;border-radius:10px;min-height:50px;padding:10px 24px;font-weight:700;font-size:17px}.haupt:hover{filter:brightness(1.12)}
-.chips{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-weight:600;font-size:15px;list-style:none;padding:0}.plus{color:var(--gut)}.minus{color:var(--schlecht)}
-#tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 6px;border-bottom:2px solid var(--linie)}
-#tabs button{background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;min-height:46px;padding:6px 14px;font-weight:600}#tabs button[aria-pressed=true]{border-color:var(--bg);color:var(--ink)}
-:root[data-theme=dark] #tabs button[aria-pressed=true]{border-color:#ff8f7e}
-.liste>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--linie)}.liste>div:last-child{border:0}
-.liste .tun{display:flex;flex-direction:column;gap:8px;align-items:stretch}
-.neben{background:var(--weizen);border:0;border-radius:9px;min-height:44px;padding:8px 14px;font-weight:600;text-align:center}.neben:hover:not(:disabled){filter:brightness(.95)}.neben:disabled{background:none;box-shadow:inset 0 0 0 1px var(--linie);color:var(--leise);font-weight:400}
-.neben small{display:block;font-weight:400;font-size:13.500px}
-.oben{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
-.gruppe{display:grid;gap:18px;margin-top:14px}.gruppe>div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start}.gruppe .kopf{width:52px;border:0;margin:0}
-.blase{background:var(--weizen);border-radius:4px 14px 14px 14px;padding:10px 14px;max-width:560px}.blase b{display:block;font-size:14.500px}.antworten{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.antworten button{background:none;border:2px solid var(--knopf);border-radius:20px;min-height:44px;padding:6px 16px;font-weight:600;text-align:left}.antworten button:hover:not(:disabled){background:var(--knopf);color:#fff}.antworten button:disabled{border-color:var(--linie);color:var(--leise)}
-.eigen{background:var(--knopf);color:#fff;border-radius:14px 4px 14px 14px;padding:8px 14px;margin:8px 0 0 auto;width:fit-content;max-width:90%}
-.neubau{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:8px 18px;align-items:center;margin-top:14px}.neubau svg{display:block;width:100%;border-radius:10px}
-#filter{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}#filter button[aria-pressed=true]{background:var(--knopf);color:#fff}
-.eu{color:var(--akzent);font-weight:600}.sperre{font-weight:600}s{color:var(--leise);font-weight:400}
-.preise{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}.preise button[aria-pressed=true]{background:var(--knopf);color:#fff}
-.werte{display:grid;gap:10px;margin:16px 0}.werte div{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:12px;align-items:center}.werte .bahn{height:14px;border-radius:7px;background:var(--linie);overflow:hidden}.werte i{display:block;height:100%;background:var(--bg)}:root[data-theme=dark] .werte i{background:#ff8f7e}.werte b{text-align:right;font-variant-numeric:tabular-nums}
-.zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0}.zahlen b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
-.erinnert{padding-left:20px;margin-top:8px}.erinnert li{margin-top:4px}
-.stimmen{display:flex;height:58px;border-radius:10px;overflow:hidden;margin:18px 0 8px;font-weight:700;font-size:20px;color:#fff}.stimmen div{display:flex;align-items:center;padding:0 14px;white-space:nowrap}.stimmen div:last-child{justify-content:flex-end;flex:1;background:#59636e}.stimmen div:first-child{background:#1d5788}
-.zitate{display:grid;gap:16px;margin-top:20px}.zitate div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}.zitate .kopf{width:64px;border:0;margin:0}
-footer{color:var(--auf);padding-bottom:30px;font-size:14.500px}
-@media(min-width:760px){.zitate{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.neubau{grid-template-columns:minmax(0,1fr)}#leute{gap:6px}#leute .nach{display:none}.fall{grid-template-columns:minmax(0,1fr);gap:12px}.fall>.kopf{width:76px}#stand .breit{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}#stand b{font-size:18px}#stand span{font-size:13px}.liste>div{grid-template-columns:minmax(0,1fr)}.liste .tun{flex-direction:row;flex-wrap:wrap}.liste .tun button{flex:1 1 130px}.werte div{grid-template-columns:104px minmax(0,1fr) 30px}#tabs button{flex:1;padding:6px 4px}}
-@media(prefers-reduced-motion:no-preference){.rauch{animation:r 5s ease-in-out infinite alternate}.wolke{animation:w 60s linear infinite alternate}@keyframes r{to{transform:translate(8px,-6px)}}@keyframes w{to{transform:translateX(120px)}}}
+.wahl button{display:flex;flex-wrap:wrap;gap:0 14px;justify-content:space-between;align-items:center;text-align:left;min-height:58px;padding:10px 16px;border:2px solid var(--knopf);border-radius:14px;background:none;font-weight:600;line-height:1.3}
+.wahl button:hover:not(:disabled),.wahl button:hover:not(:disabled) small{background:var(--knopf);color:#fff}.wahl button:disabled{border-color:var(--linie);color:var(--leise)}
+.wahl small{display:flex;gap:4px 12px;flex-wrap:wrap;font-weight:600;font-size:16px;color:var(--leise)}
+.haupt{background:var(--knopf);color:#fff;border:0;border-radius:14px;min-height:54px;padding:10px 26px;font-weight:700;font-size:18px}.haupt:hover{filter:brightness(1.12)}.weiter{margin-top:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.chips li{display:flex;align-items:center;gap:6px;border:2px solid var(--linie);border-radius:22px;padding:3px 12px 3px 8px;min-height:40px}.chips .kopf{width:32px;border:0;margin:0 0 0 -5px}
+.plus{color:var(--gut)}.minus{color:var(--schlecht)}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 14px;background:var(--weizen);border-radius:14px;padding:5px}
+#tabs button{background:none;border:0;border-radius:10px;min-height:46px;padding:4px;font-weight:600}#tabs button[aria-pressed=true]{background:var(--karte)}
+#filter{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}#filter button{background:none;border:2px solid var(--linie);border-radius:22px;min-height:44px;padding:4px 13px;font-weight:600;font-size:16px}#filter button[aria-pressed=true]{background:var(--knopf);border-color:var(--knopf);color:#fff}
+.karten{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.bau{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px 14px;align-content:start;border:2px solid var(--linie);border-radius:16px;padding:10px}
+.bild{border-radius:10px;overflow:hidden;background:light-dark(#fbecc8,#5a4330);aspect-ratio:4/3;display:grid;place-items:center}.bild img{display:block;width:100%;height:100%;object-fit:cover}.bild svg{height:86%;width:auto;aspect-ratio:1}
+.zu .bild{filter:grayscale(.85);opacity:.7}
+.bau summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:6px}.bau summary::-webkit-details-marker{display:none}.bau summary::after{content:"";width:8px;height:8px;border:solid var(--leise);border-width:0 2.500px 2.500px 0;rotate:45deg;margin:-4px 4px 0 auto;flex:none}.bau details[open] summary::after{rotate:225deg;margin-top:4px}
+.bringt{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:16px;font-weight:600;color:var(--gut)}.bringt .minus{color:var(--schlecht)}
+.tun{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.tun>*{flex:1 1 130px}.sperre{font-size:16px;font-weight:600;color:var(--leise)}
+.neben{background:var(--weizen);border:0;border-radius:12px;min-height:48px;padding:6px 12px;font-weight:600;line-height:1.25;text-align:center}.neben:hover:not(:disabled){filter:brightness(.95)}.neben:disabled{background:none;box-shadow:inset 0 0 0 2px var(--linie);color:var(--leise)}
+.neben small{display:block;font-weight:400;font-size:15px}.neben.eu{background:#1f3fa0;color:#fff}.neben.eu:disabled{background:none;color:var(--leise)}.eut{font-size:16px;font-weight:600;color:var(--akzent)}s{opacity:.65;font-weight:400}
+.leiste .haupt{white-space:nowrap;padding-inline:18px}.leiste{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--karte);border-top:2px solid var(--linie);margin:18px calc(-1*clamp(18px,3vw,28px)) calc(-1*clamp(18px,3vw,28px));padding:10px clamp(18px,3vw,28px) calc(10px + env(safe-area-inset-bottom));border-radius:0 0 18px 18px}
+.monde{display:flex;gap:3px;color:light-dark(#c98a12,#f2c35c);font-size:22px}.monde .weg{color:var(--linie)}
+.oben{display:flex;gap:12px;justify-content:space-between;align-items:center}
+.preise{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 20px;max-width:440px}.preise button[aria-pressed=true]{background:var(--knopf);color:#fff}
+.werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 16px}.werte div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 6px;align-items:center;font-size:16px}.werte .bahn{grid-column:1/-1;height:12px;border-radius:6px;background:var(--linie);overflow:hidden}.werte i{display:block;height:100%;border-radius:6px;background:var(--f)}.werte b{font-variant-numeric:tabular-nums}
+.zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:12px;margin:16px 0}.zahlen b{display:block;font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}.zahlen span{font-size:16px}
+.punkte{display:grid;gap:10px;margin-top:14px}.punkte li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}.punkte .z{font-size:24px;color:var(--akzent)}
+.notiz li{padding:8px 0;border-top:1px solid var(--linie)}
+.gruppe{display:grid;gap:24px;margin-top:16px}.gruppe>div{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}.gruppe>div>.kopf{width:56px;border:0;margin:0}
+.blase{background:var(--weizen);border-radius:4px 18px 18px;padding:12px 16px;width:fit-content;max-width:100%}.blase b{display:block;font-size:15px}
+.antworten{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.antworten button{background:none;border:2px solid var(--knopf);border-radius:24px;min-height:48px;padding:6px 18px;font-weight:600;line-height:1.25;text-align:left}.antworten button:hover:not(:disabled){background:var(--knopf);color:#fff}.antworten button:disabled{border-color:var(--linie);color:var(--leise)}
+.eigen{background:var(--knopf);color:#fff;border-radius:18px 4px 18px 18px;padding:10px 16px;margin:10px 0 8px auto;width:fit-content}
+.neubau{display:grid;gap:10px 18px;align-items:center;margin-bottom:18px}.neubau>svg{display:block;width:100%;border-radius:14px}
+.besuche{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}.besuche button{background:none;border:0;padding:4px 0;font-weight:600;font-size:14px}.besuche button:disabled{opacity:.45}.besuche button{letter-spacing:-.02em;font-size:clamp(13px,3.500vw,16px)!important}.besuche .kopf{border-color:var(--weizen)}
+.stimmen{display:flex;height:58px;border-radius:14px;overflow:hidden;margin:18px 0 8px;font-weight:700;font-size:20px;color:#fff}.stimmen div{display:flex;align-items:center;padding:0 14px;white-space:nowrap}.stimmen div:last-child{justify-content:flex-end;flex:1;background:#59636e}.stimmen div:first-child{background:#1d5788}
+.zitate{display:grid;gap:16px;margin-top:22px}.zitate div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}.zitate .kopf{width:64px;border:0;margin:0}
+footer{color:var(--auf);padding-bottom:30px;font-size:15px}#knoepfe{display:flex;flex-wrap:wrap;gap:0 20px;margin-bottom:6px}#knoepfe button{background:none;border:0;color:var(--auf);text-decoration:underline;min-height:44px;padding:0;font-size:16px}
+@media(min-width:760px){.zitate{grid-template-columns:1fr 1fr}.geschichte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.szene{height:100%;overflow:visible}.neubau{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.rauch{animation:r 5s ease-in-out infinite alternate}.wolke{animation:w 60s linear infinite alternate}.augen{transform-origin:50% 52px;animation:b 5s infinite}#leute button:nth-child(2n) .augen{animation-delay:-1.700s}#leute button:nth-child(3n) .augen{animation-delay:-3.100s}.fluegel{animation:f 9s linear infinite}@keyframes r{to{transform:translate(8px,-6px)}}@keyframes w{to{transform:translateX(120px)}}@keyframes b{0%,95%,100%{transform:none}97.500%{transform:scaleY(.1)}}@keyframes f{to{transform:rotate(360deg)}}}
 header{padding-top:env(safe-area-inset-top)}footer{padding-bottom:calc(30px + env(safe-area-inset-bottom))}.breit{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 html{overscroll-behavior:none;-webkit-text-size-adjust:100%}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #installieren{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px;font-size:16px}#installieren[hidden]{display:none}#installieren button{background:var(--weizen);color:var(--ink);border:0;border-radius:9px;min-height:44px;padding:8px 16px;font-weight:600}
 </style></head><body>
-<header><div class="breit"><h1>Der Bäcker von Mürbow</h1><span id="zeit"></span><div id="knoepfe"><button id="musik" data-a="ton" data-x="musik"></button><button id="klang" data-a="ton" data-x="klang"></button><button id="neu" data-a="neu">Neu anfangen</button></div></div></header>
+<header><div class="breit"><h1>Der Bäcker von Mürbow</h1><span id="zeit"></span></div></header>
 <div id="dorf" tabindex="0" role="region" aria-label="Dorfansicht"></div>
 <section id="stand" aria-label="Spielstand"><div class="breit"></div></section>
 <nav class="breit" id="leute" aria-label="Dorfbewohner"></nav>
 <main class="breit" id="spiel" tabindex="-1" style="outline:0"></main>
-<footer class="breit">Mürbow und seine Bewohner sind erfunden. Der Spielstand bleibt auf diesem Gerät gespeichert.<div id="installieren" hidden><p></p><button hidden>Installieren</button></div></footer>
-<script src="bauwerke.js"></script><script src="ereignisse.js"></script><script src="spiel.js"></script><script src="bild.js"></script><script src="ton.js"></script>
+<footer class="breit"><div id="knoepfe"><button id="musik" data-a="ton" data-x="musik"></button><button id="klang" data-a="ton" data-x="klang"></button><button id="neu" data-a="neu">Neu anfangen</button></div>Mürbow und seine Bewohner sind erfunden. Der Spielstand bleibt auf diesem Gerät gespeichert.<div id="installieren" hidden><p></p><button hidden>Installieren</button></div></footer>
+<script src="bauwerke.js"></script><script src="ereignisse.js"></script><script src="spiel.js"></script><script src="motive.js"></script><script src="bild.js"></script><script src="ton.js"></script>
 <script>
 {
 const S=Spiel, $=id=>document.getElementById(id), KEY='muerbow-2', LETZTES=S.QUARTALE.length-1;
-let s=S.neu(), tab='dorf', offen=null, meldung=null, sicher=false, bild='', filter='frei', ziel=null;
-const eur=x=>Math.round(x).toLocaleString('de-DE')+' €', gm=x=>eur(Math.round(x*100)*100), dm=x=>eur(Math.round(x*10)*100), vz=x=>(x>0?'+':'−'), kurz=id=>S.LEUTE[id].name.split(' ')[0];
+let s=S.neu(), tab='dorf', offen=null, meldung=null, sicher=false, bild='', filter='frei', ziel=null, schritt='folge';
+const eur=x=>Math.round(x).toLocaleString('de-DE')+' €', gm=x=>eur(Math.round(x*100)*100), dm=x=>eur(Math.round(x*10)*100), vz=x=>x>=.05?'+':x<=-.05?'−':'', kurz=id=>S.LEUTE[id].name.split(' ')[0];
 const kopf=id=>`<span class="kopf">${Bild.kopf(id,s.vertrauen[id])}</span>`;
-const NAMEN={w:'Wirtschaft',k:'Kultur',t:'Tourismus',u:'Umwelt',r:'Gerede'};
+const NAMEN={w:'Wirtschaft',k:'Kultur',t:'Tourismus',u:'Umwelt',r:'Gerede'}, KURZ={infra:'Technik',leben:'Leben',reise:'Urlaub',arbeit:'Arbeit'}, FARBE={w:'#2d6fa3',k:'#c0508f',t:'#e08a1e',u:'#4a9a46'};
+const Z=Motive.zeichen, nur=x=>`<span class="nur"> ${x}</span>`, jetzt=()=>S.QUARTALE[Math.min(s.q,LETZTES)], offenePost=()=>s.post.filter(x=>x.antwort===null).length;
+const monde=()=>`<span class="monde" role="img" aria-label="Noch ${s.abende} von ${S.ABENDE} Abenden frei">${Array.from({length:S.ABENDE},(_,i)=>`<span class="${i<s.abende?'':'weg'}">${Z('mond')}</span>`).join('')}</span>`;
 function chips(d){
-  const l=[]; if(!d) return '';
-  const add=(t,gut)=>l.push(`<li class="${gut?'plus':'minus'}">${t}</li>`);
-  if(d.g) add(`${vz(d.g)}${gm(Math.abs(d.g))} Gemeindekasse`,d.g>0);
-  if(d.p) add(`${vz(d.p)}${dm(Math.abs(d.p))} Bäckerei`,d.p>0);
-  if(d.e) add(`${vz(d.e)}${Math.abs(d.e)} Einwohner`,d.e>0);
-  for(const k in NAMEN) if(d[k]&&Math.round(d[k])) add(`${vz(d[k])}${Math.abs(Math.round(d[k]))} ${NAMEN[k]}`,k==='r'?d[k]<0:d[k]>0);
-  for(const id in d.v) if(Math.round(d.v[id])) add(`${kurz(id)} ${vz(d.v[id])}${Math.abs(Math.round(d.v[id]))}`,d.v[id]>0);
-  return `<ul class="chips">${l.join('')}</ul>`;
+  if(!d) return ''; const l=[], add=(bild,zahl,name,gut)=>l.push(`<li class="${gut?'plus':'minus'}">${bild}${zahl}${nur(name)}</li>`);
+  if(d.g) add(Z('g'),vz(d.g)+gm(Math.abs(d.g)),'Gemeinde',d.g>0);
+  if(d.p) add(Z('p'),vz(d.p)+dm(Math.abs(d.p)),'Bäckerei',d.p>0);
+  if(d.e) add(Z('e'),vz(d.e)+Math.abs(d.e),'Einwohner',d.e>0);
+  for(const k in NAMEN) if(d[k]&&Math.round(d[k])) add(Z(k),vz(d[k])+Math.abs(Math.round(d[k])),NAMEN[k],k==='r'?d[k]<0:d[k]>0);
+  for(const id in d.v) if(Math.round(d.v[id])) add(kopf(id),vz(d.v[id])+Math.abs(Math.round(d.v[id])),kurz(id),d.v[id]>0);
+  return l.length?`<ul class="chips">${l.join('')}</ul>`:'';
 }
 const redenText=r=>r<12?'kaum':r<28?'etwas':r<50?'viel':'überall';
 const person=id=>{const v=s.vertrauen[id],L=S.LEUTE[id]; return v>=60?L.gut:v>=35?L.mittel:L.schlecht;};
+const szene=(id,wer)=>Bild.szene(id,wer,s.vertrauen[wer],jetzt());
 
 function karteLeute(){
-  if(!offen) return ''; const L=S.LEUTE[offen], m=s.merk[offen], plan=s.phase==='planen', war=s.getan['b_'+offen];
-  return `<section class="karte" aria-label="${L.name}"><div class="oben"><div><h3>${L.name}</h3><p class="leise">${L.rolle}</p></div><button class="neben" data-a="zu">Schließen</button></div>
-  <p style="margin-top:12px;font-size:19px">„${person(offen)}“</p><p class="klein leise" style="margin-top:6px">Wünscht sich ${L.will}. Vertrauen: ${Math.round(s.vertrauen[offen])} von 100. ${L.eifer}</p>
-  ${m.length?`<ul class="erinnert">${m.map(x=>`<li>„${x.t}“ <span class="leise klein">${S.QUARTALE[x.q]}</span></li>`).join('')}</ul>`:''}
-  ${plan?`<button class="neben" style="margin-top:14px" data-a="besuch" data-x="${offen}" ${war||s.abende<1?'disabled':''}>${war?'Diesen Abend wart ihr schon zusammen':s.abende<1?'Kein Abend mehr frei':'Abends vorbeischauen<small>kostet 1 Abend</small>'}</button>`:''}</section>`;
+  if(!offen) return ''; const L=S.LEUTE[offen], m=s.merk[offen].slice(0,2), war=s.getan['b_'+offen];
+  return `<section class="karte" aria-label="${L.name}"><div class="oben"><h3>${L.name}</h3><button class="neben" data-a="zu">Schließen</button></div>
+  <p class="text">„${person(offen)}“</p><p class="klein leise" style="margin-top:8px">Mag: ${L.will}.</p>
+  ${m.length?`<ul class="notiz" style="margin-top:12px">${m.map(x=>`<li>„${x.t}“</li>`).join('')}</ul>`:''}
+  ${s.phase==='planen'?`<button class="neben" style="margin-top:12px" data-a="besuch" data-x="${offen}" ${war||s.abende<1?'disabled':''}>${war?'Heute schon besucht':s.abende<1?'Kein Abend mehr frei':`${Z('mond')} Besuchen`}</button>`:''}</section>`;
 }
+function geld(f){ return [f.g&&`<span>${Z('g')} ${vz(f.g)}${gm(Math.abs(f.g))}${nur('Gemeinde')}</span>`,f.p&&`<span>${Z('p')} ${vz(f.p)}${dm(Math.abs(f.p))}${nur('Bäckerei')}</span>`].filter(Boolean).join(''); }
 const VIEWS={
-  intro:()=>`<section class="karte"><h2>Glückwunsch, du bist Bürgermeister</h2>
-   <p style="margin-top:12px">Sommer 2026. Mürbow in Brandenburg hat 412 Einwohner, eine Kirche, ein Gasthaus, deine Bäckerei und meistens kein Netz. Der alte Bürgermeister ist mitten in der Amtszeit nach Mallorca gezogen. Jetzt haben sie dich gewählt. Vor allem, weil du morgens sowieso als Erster wach bist.</p>
-   <p style="margin-top:10px">Am 10. Juni 2029 wird wieder gewählt. Bis dahin kannst du das Dorf aufbauen und nebenbei an seinem Aufstieg verdienen. Übertreib es nicht: Hier sieht jeder alles, und die Dorfgruppe schläft nie.</p>
-   <h3 style="margin-top:16px">So läuft ein Quartal</h3><ul class="erinnert"><li>Du triffst eine große Entscheidung. Manche hat später ein Nachspiel.</li><li>Zwei Leute schreiben dir in der Dorfgruppe. Antworte, sonst sind sie beleidigt.</li><li>Du hast ${S.ABENDE} freie Abende zum Bauen, Beantragen, Backen und Besuchen.</li><li>Vieles baut aufeinander auf: erst die Straße, dann die Laternen.</li><li>Bei manchem zahlt die EU mit. Der Antrag kostet einen Abend, das Geld kommt im nächsten Quartal.</li></ul>
-   <button class="haupt" style="margin-top:18px" data-a="weiter">Amt antreten</button></section>`,
-  ereignis:()=>{const e=S.ereignis(s); return `<section class="karte fall">${kopf(e.wer)}<div><h2>${e.titel}</h2><p class="text" style="margin-top:10px;font-size:17px">${S.wert(e.text,s)}</p>
-   <div class="wahl">${e.wahl.map((w,i)=>{const ok=S.kannWahl(s,w),f=S.wert(w.fx,s),k=[f.g<0&&`Gemeinde zahlt ${gm(-f.g)}`,f.g>0&&`Gemeinde bekommt ${gm(f.g)}`,f.p<0&&`dich kostet es ${dm(-f.p)}`,f.p>0&&`dir bringt es ${dm(f.p)}`].filter(Boolean).join(', ');return `<button data-a="wahl" data-x="${i}" ${ok?'':'disabled'}><span>${w.t}</span>${ok?(k?`<small>${k}</small>`:''):`<small>Dafür fehlt der Gemeinde Geld (${gm(-f.g)})</small>`}</button>`}).join('')}</div></div></section>`},
-  planen:()=>`${s.folge?`<section class="karte"><h3>${s.folge.wahl}</h3><p style="margin-top:6px;font-size:17px">${s.folge.text}</p>${chips(s.folge.d)}</section>`:''}${gruppe()}
-   <section class="karte"><div class="oben"><div><h2>Was machst du im Quartal?</h2><p class="leise">${s.abende?`Noch ${s.abende} ${s.abende===1?'freier Abend':'freie Abende'}`:'Alle Abende sind verplant'}${s.post.some(x=>x.antwort===null)?'. In der Dorfgruppe wartet noch jemand auf Antwort.':''}</p></div><button class="haupt" data-a="ende">Quartal abschließen</button></div>
-   <div role="status">${meldung?(meldung.bild?`<div class="neubau">${Bild.ausschnitt(s,S.QUARTALE[s.q],meldung.bild)}<div><p style="font-weight:600">${meldung.t}</p>${chips(meldung.d)}</div></div>`:`<p style="margin-top:14px;font-weight:600">${meldung.t}</p>${chips(meldung.d)}`):''}</div>
-   <div id="tabs">${[['dorf','Dorf'],['back','Bäckerei'],['zeit','Abende']].map(([i,n])=>`<button data-a="tab" data-x="${i}" aria-pressed="${tab===i}">${n}</button>`).join('')}</div>${TABS[tab]()}</section>`,
-  bericht:()=>{const b=s.bericht;return `<section class="karte"><h2>${b.quartal} ist vorbei</h2><div class="zahlen"><div><b class="${b.backen<0?'minus':'plus'}">${vz(b.backen)}${dm(Math.abs(b.backen))}</b><span class="leise">aus der Bäckerei</span></div><div><b class="${b.gemeinde<0?'minus':'plus'}">${vz(b.gemeinde)}${gm(Math.abs(b.gemeinde))}</b><span class="leise">für die Gemeindekasse</span></div><div><b>${s.e}</b><span class="leise">Einwohner</span></div></div>
-   ${b.noten.map(n=>`<p style="margin-top:8px">${n}</p>`).join('')}${s.p<0?'<p class="minus" style="margin-top:8px;font-weight:600">Deine Bäckerei ist im Minus. Ab 6.000 € Schulden macht die Bank den Laden zu.</p>':''}<button class="haupt" style="margin-top:18px" data-a="weiter">Weiter: ${S.QUARTALE[s.q]}</button></section>`},
-  pleite:()=>`<section class="karte"><h2>Die Bäckerei ist pleite</h2><p style="margin-top:12px">Die Bank hat den Ofen gepfändet. Ein Bürgermeister ohne Schrippen ist in Mürbow kein Bürgermeister. Du trittst zurück, bevor Erika es fordern kann.</p><button class="haupt" style="margin-top:18px" data-a="frisch">Noch einmal versuchen</button></section>`,
-  wahl:()=>{const w=S.wahl(s),a=w.anteil.toFixed(1).replace('.',',');return `<section class="karte"><h2>${w.titel}</h2><p style="margin-top:10px;font-size:17px">Wahlabend, 10. Juni 2029. ${w.sieg?'Du bleibst Bürgermeister. Hannelore zapft, Manfred lässt kurz die Sirene laufen.':'Du verlierst das Amt. Morgen um vier klingelt trotzdem der Wecker.'} ${w.freund?'Horst Radtke wollte nicht gegen dich antreten.':'Horst Radtke hat gegen dich kandidiert.'}</p>
-   <div class="stimmen" role="img" aria-label="Du ${a} Prozent"><div style="width:${Math.max(24,Math.min(76,w.anteil))}%">Du ${a} %</div><div>${(100-w.anteil).toFixed(1).replace('.',',')} %</div></div><p class="klein leise">Gegenkandidat: ${w.gegner}</p>
-   <div class="zahlen"><div><b>${dm(s.p)}</b><span class="leise">in der Kasse deiner Bäckerei</span></div><div><b>${s.e}</b><span class="leise">Einwohner, 412 waren es am Anfang</span></div><div><b>${Object.keys(s.gebaut).length} von ${S.PROJEKTE.length}</b><span class="leise">Projekten im Dorf gebaut${s.euZahl?`, ${s.euZahl} mit EU-Geld`:''}</span></div><div><b>${Object.keys(s.ausbau).length} von ${S.AUSBAU.length}</b><span class="leise">Ausbauten der Bäckerei</span></div><div><b>${redenText(s.r)}</b><span class="leise">Gerede im Dorf</span></div></div>${werte()}
-   <div class="zitate">${Object.keys(S.LEUTE).map(id=>`<div>${kopf(id)}<p>„${s.merk[id][0]?s.merk[id][0].t:person(id)}“<br><span class="leise klein">${S.LEUTE[id].name}</span></p></div>`).join('')}</div>
-   <p class="leise" style="margin-top:20px">In dieser Partie kamen ${Object.keys(s.wahlen).length} von ${S.EREIGNISSE.length} großen Entscheidungen vor. Beim nächsten Mal warten andere.</p><button class="haupt" style="margin-top:14px" data-a="frisch">Noch einmal regieren</button></section>`}
+  intro:()=>`<section class="karte"><h2>Du bist Bürgermeister!</h2>
+   <p class="text">Und Bäcker bist du auch noch. Mach aus dem verschlafenen Mürbow ein tolles Dorf. In drei Jahren wird wieder gewählt.</p>
+   <ul class="punkte"><li>${Z('r')}<span>Entscheide und antworte den Leuten.</span></li><li>${Z('mond')}<span>${S.ABENDE} Abende im Quartal: bauen, backen, besuchen.</span></li><li>${Z('schloss')}<span>Erst die Straße, dann die Laternen.</span></li><li>${Z('eu')}<span>Manches bezahlt die EU mit.</span></li></ul>
+   <button class="haupt weiter" data-a="weiter">Los geht’s</button></section>`,
+  ereignis:()=>{const e=S.ereignis(s); return `<section class="karte geschichte">${szene(e.id,e.wer)}<div><h2>${e.titel}</h2><p class="text">${S.wert(e.text,s)}</p>
+   <div class="wahl">${e.wahl.map((w,i)=>{const ok=S.kannWahl(s,w),k=geld(S.wert(w.fx,s));return `<button data-a="wahl" data-x="${i}" ${ok?'':'disabled'}><span>${w.t}</span>${k?`<small>${k}${ok?'':' zu teuer'}</small>`:''}</button>`}).join('')}</div></div></section>`},
+  planen:()=>SCHRITTE[schritt==='folge'&&!s.folge?'post':schritt==='post'&&!s.post.length?'bau':schritt](),
+  bericht:()=>{const b=s.bericht, v=Object.fromEntries(Object.entries(b.vertrauen).filter(x=>Math.round(x[1])));return `<section class="karte"><h2>${b.quartal} ist vorbei</h2><div class="zahlen"><div><b class="${b.backen<0?'minus':'plus'}">${vz(b.backen)}${dm(Math.abs(b.backen))}</b><span class="leise">${Z('p')} Bäckerei</span></div><div><b class="${b.gemeinde<0?'minus':'plus'}">${vz(b.gemeinde)}${gm(Math.abs(b.gemeinde))}</b><span class="leise">${Z('g')} Gemeinde</span></div><div><b>${s.e}</b><span class="leise">${Z('e')} Einwohner</span></div></div>
+   <h3>Stimmung im Dorf</h3>${chips({v})||'<p>Alles wie vorher.</p>'}<ul class="notiz" style="margin-top:18px">${b.noten.map(n=>`<li>${n}</li>`).join('')}${s.p<0?'<li class="minus"><b>Deine Bäckerei ist im Minus! Ab 6.000 € Schulden ist Schluss.</b></li>':''}</ul><button class="haupt weiter" data-a="weiter">Weiter</button></section>`},
+  pleite:()=>`<section class="karte"><h2>Die Bäckerei ist pleite</h2><p class="text">Die Bank hat den Ofen abgeholt. Ein Bäcker ohne Ofen ist hier kein Bürgermeister.</p><button class="haupt weiter" data-a="frisch">Noch einmal versuchen</button></section>`,
+  wahl:()=>{const w=S.wahl(s),a=w.anteil.toFixed(1).replace('.',',');return `<section class="karte"><h2>${w.titel}</h2><p class="text">${w.sieg?'Gewonnen! Du bleibst Bürgermeister. Manfred lässt die Sirene heulen.':'Verloren. Aber der Ofen gehört immer noch dir.'}</p>
+   <div class="stimmen" role="img" aria-label="Du ${a} Prozent"><div style="width:${Math.max(30,Math.min(70,w.anteil))}%">Du ${a} %</div><div>${(100-w.anteil).toFixed(1).replace('.',',')} %</div></div><p class="klein leise">Gegen dich: ${w.gegner}</p>
+   <div class="zahlen"><div><b>${dm(s.p)}</b><span class="leise">${Z('p')} Bäckerei</span></div><div><b>${s.e}</b><span class="leise">${Z('e')} statt 412</span></div><div><b>${Object.keys(s.gebaut).length} von ${S.PROJEKTE.length}</b><span class="leise">gebaut</span></div><div><b>${redenText(s.r)}</b><span class="leise">${Z('r')} Gerede</span></div></div>${werte()}
+   <div class="zitate">${Object.keys(S.LEUTE).map(id=>`<div>${kopf(id)}<p>„${s.merk[id][0]?s.merk[id][0].t:person(id)}“</p></div>`).join('')}</div>
+   <button class="haupt weiter" data-a="frisch">Noch einmal spielen</button></section>`}
 };
-const werte=()=>`<div class="werte">${['w','k','t','u'].map(k=>`<div><span>${NAMEN[k]}</span><span class="bahn"><i style="width:${s[k]}%"></i></span><b>${Math.round(s[k])}</b></div>`).join('')}</div>`;
-function gruppe(){
-  if(!s.post.length) return '';
-  return `<section class="karte"><h2>Dorfgruppe</h2><p class="leise klein">„Mürbow offiziell“, ${s.e-225} Mitglieder. Antworten kostet keinen Abend.</p><div class="gruppe">${s.post.map((x,nr)=>{const n=S.nachricht(x.id),a=x.antwort!==null&&n.a[x.antwort];
-   return `<div>${kopf(n.wer)}<div><div class="blase"><b>${S.LEUTE[n.wer].name}</b>${n.t}</div>${a?`<p class="eigen">${a[0]}</p><p style="margin-top:8px">${a[2]}</p>${chips(x.d)}`:`<div class="antworten">${n.a.map((a,i)=>{const f=a[1],ok=S.zahlbar(s,f),k=[f.g<0&&`Gemeinde ${gm(-f.g)}`,f.p<0&&`du ${dm(-f.p)}`].filter(Boolean).join(', ');return `<button data-a="antwort" data-x="${nr}" data-o="${i}" ${ok?'':'disabled'}>${a[0]}${k?` <span class="klein" style="font-weight:400">(${k})</span>`:''}</button>`}).join('')}</div>`}</div></div>`}).join('')}</div></section>`;
+const SCHRITTE={
+  folge:()=>`<section class="karte geschichte">${szene(s.ev,S.ereignis(s).wer)}<div><h2>${s.folge.wahl}</h2><p class="text">${s.folge.text}</p>${chips(s.folge.d)}<button class="haupt weiter" data-a="schritt" data-x="post">Weiter</button></div></section>`,
+  post:()=>`<section class="karte"><h2>Dorfgruppe</h2><div class="gruppe">${s.post.map((x,nr)=>{const n=S.nachricht(x.id),a=x.antwort!==null&&n.a[x.antwort];
+   return `<div>${kopf(n.wer)}<div><div class="blase"><b>${S.LEUTE[n.wer].name}</b>${n.t}</div>${a?`<p class="eigen">${a[0]}</p><p>${a[2]}</p>${chips(x.d)}`:`<div class="antworten">${n.a.map((a,i)=>`<button data-a="antwort" data-x="${nr}" data-o="${i}" ${S.zahlbar(s,a[1])?'':'disabled'}>${a[0]}${a[1].g||a[1].p?` <span class="klein" style="font-weight:400">${geld(a[1])}</span>`:''}</button>`).join('')}</div>`}</div></div>`}).join('')}</div>
+   <button class="${offenePost()?'neben':'haupt'} weiter" data-a="schritt" data-x="bau">${offenePost()?'Später antworten':'Weiter zum Bauen'}</button></section>`,
+  bau:()=>`<section class="karte"><div role="status">${meldung?`<div class="neubau">${meldung.bild?Bild.ausschnitt(s,jetzt(),meldung.bild):''}<div><h3>${meldung.t}</h3>${meldung.w?`<p>${meldung.w}</p>`:''}${chips(meldung.d)}</div></div>`:''}</div>
+   ${offenePost()?`<button class="neben" style="margin-bottom:14px;width:100%" data-a="schritt" data-x="post">${Z('r')} Dorfgruppe: ${offenePost()} offen</button>`:''}
+   <h2>Was machst du?</h2><div id="tabs">${[['dorf','Dorf'],['back','Bäckerei'],['zeit','Abende']].map(([i,n])=>`<button data-a="tab" data-x="${i}" aria-pressed="${tab===i}">${n}</button>`).join('')}</div>${TABS[tab]()}
+   <div class="leiste">${monde()}<button class="haupt" data-a="ende">Quartal beenden</button></div></section>`
+};
+const werte=()=>`<div class="werte">${['w','k','t','u'].map(k=>`<div>${Z(k)}<span>${NAMEN[k]}</span><b>${Math.round(s[k])}</b><span class="bahn"><i style="width:${s[k]}%;--f:${FARBE[k]}"></i></span></div>`).join('')}</div>`;
+// Was ein Bauwerk bringt, nur als Zeichen und Zahl
+function bringt(p,b){
+  const f=(p.orte?p.orte[1]:p).fx||{}, l=[]; for(const k of ['w','k','t','u']) if(f[k]) l.push([Z(k),vz(f[k])+Math.abs(f[k]),NAMEN[k],f[k]>0]);
+  if(b){ if(p.kd) l.push([Z('e'),'+'+Math.round(S.wert(p.kd,s))+' Kunden','',1]); if(p.ex) l.push([Z('p'),'+'+dm(p.ex),'je Quartal',1]); if(p.mg&&!p.kd||p.fix<0) l.push([Z('p'),'mehr Gewinn','',1]); } else if(p.ein) l.push([Z('g'),'+'+gm(p.ein),'je Quartal',1]);
+  return l.length?`<div class="bringt">${l.map(x=>`<span class="${x[3]?'':'minus'}">${x[0]} ${x[1]}${nur(x[2])}</span>`).join('')}</div>`:'';
 }
-// Eine Zeile zum Bauen, fürs Dorf und für die Bäckerei
-function zeile(p,b){
-  const m=b?dm:gm, f=S.fehlt(s,p), k=b?S.kostetB(s,p):S.kostet(s,p), eu=(b?s.euB:s.eu)[p.id], ab=s.abende<1, arm=(b?s.p:s.g)<k, zu=arm?(b?'zu teuer':'Kasse zu leer'):!b&&ab?'kein Abend frei':'';
-  const geld=eu==='ja'?`<s>${m(p.kosten)}</s> ${m(k)}`:m(k);
-  const knopf=f.length?'':(p.orte||[{id:''}]).map(o=>`<button class="neben" data-a="${b?'ausbau':'bau'}" data-x="${p.id}" data-o="${o.id}" ${zu?'disabled':''} aria-label="${p.name} ${o.name||''} ${b?'kaufen':'bauen'}, ${m(k)}">${o.name||(b?'Kaufen':'Bauen')}<small>${geld}${zu?', '+zu:''}</small></button>`).join('');
-  const antrag=p.eu&&!eu&&s.q<LETZTES?`<button class="neben" data-a="${b?'antragB':'antrag'}" data-x="${p.id}" ${ab?'disabled':''} aria-label="EU-Antrag für ${p.name}">EU-Antrag<small>EU zahlt ${p.eu} %, 1 Abend</small></button>`:'';
-  return `<div><div><h3>${p.name}</h3><p class="klein leise">${p.text}</p>${(p.orte||[]).map(o=>`<p class="klein"><b>${o.name}:</b> ${o.hinweis}</p>`).join('')}${f.length?`<p class="klein sperre">Erst nötig: ${f.join(', ')}. Kostet dann ${geld}.</p>`:''}${eu==='offen'?`<p class="klein eu">EU-Antrag läuft, Antwort im nächsten Quartal.</p>`:eu==='ja'?`<p class="klein eu">Die EU zahlt ${p.eu} %.</p>`:''}</div><div class="tun">${knopf}${antrag}</div></div>`;
+function karteBau(p,b){
+  const m=b?dm:gm, f=S.fehlt(s,p), k=b?S.kostetB(s,p):S.kostet(s,p), eu=(b?s.euB:s.eu)[p.id], ab=s.abende<1, zu=(b?s.p:s.g)<k?'zu teuer':!b&&ab?'kein Abend frei':'';
+  const preis=(eu==='ja'?`<s>${m(p.kosten)}</s> `:'')+m(k);
+  const knopf=f.length?'':(p.orte||[{id:''}]).map(o=>`<button class="neben" data-a="${b?'ausbau':'bau'}" data-x="${p.id}" data-o="${o.id}" ${zu?'disabled':''} aria-label="${p.name} ${o.name||''} ${b?'kaufen':'bauen'}, ${m(k)}">${o.name||(b?'Kaufen':'Bauen')}<small>${preis}${zu?', '+zu:''}</small></button>`).join('');
+  const antrag=p.eu&&!eu&&s.q<LETZTES?`<button class="neben eu" data-a="${b?'antragB':'antrag'}" data-x="${p.id}" ${ab?'disabled':''} aria-label="EU-Antrag für ${p.name}, kostet einen Abend">${Z('eu')} EU-Antrag<small>EU zahlt ${p.eu} %</small></button>`:'';
+  return `<article class="bau ${f.length?'zu':''}"><div class="bild">${b?Motive.bild(p.id):`<img src="${Bild.mini(jetzt(),p.id)}" alt="" loading="lazy">`}</div><div><details><summary><h3>${p.name}</h3></summary><p class="klein leise">${p.text}</p>${(p.orte||[]).map(o=>`<p class="klein"><b>${o.name}:</b> ${o.hinweis}</p>`).join('')}</details>${bringt(p,b)}</div>
+  ${f.length||eu?`<p class="tun ${f.length?'sperre':'eut'}">${f.length?`<span>${Z('schloss')} Erst: ${f.join(', ')}</span>`:''}${eu==='offen'?`<span class="eut">Antwort der EU kommt nächstes Quartal.</span>`:eu==='ja'?`<span class="eut">Die EU zahlt ${p.eu} %!</span>`:''}</p>`:''}${knopf||antrag?`<div class="tun">${knopf}${antrag}</div>`:''}</article>`;
 }
+const fertig=(l,von)=>l.length?`<p class="klein leise" style="margin-top:16px"><b>Fertig, ${l.length} von ${von}:</b> ${l.map(p=>p.name).join(', ')}</p>`:'';
 const TABS={
-  dorf:()=>{const da=S.PROJEKTE.filter(p=>s.gebaut[p.id]), l=S.PROJEKTE.filter(p=>!s.gebaut[p.id]&&(filter==='frei'?!S.fehlt(s,p).length:p.g===filter));
-   return `${werte()}<p class="klein leise">Die Gemeinde nimmt im Quartal etwa ${gm(S.einnahmen(s))} ein. Jedes Projekt braucht einen Abend und kostet später etwas Unterhalt.</p>
-   <div id="filter">${[['frei','Jetzt möglich'],...Object.entries(S.GRUPPEN)].map(([i,n])=>`<button class="neben" data-a="filter" data-x="${i}" aria-pressed="${filter===i}">${n}</button>`).join('')}</div>
-   <div class="liste">${l.map(p=>zeile(p,false)).join('')||'<p style="padding:14px 0">Hier gibt es gerade nichts mehr zu bauen.</p>'}</div>${da.length?`<p class="klein leise" style="margin-top:12px"><b>Schon gebaut (${da.length} von ${S.PROJEKTE.length}):</b> ${da.map(p=>p.name).join(', ')}</p>`:''}`},
-  back:()=>{const b=S.backbilanz(s);return `<div class="zahlen"><div><b class="${b.gewinn<0?'minus':'plus'}">${vz(b.gewinn)}${dm(Math.abs(b.gewinn))}</b><span class="leise">erwartet in diesem Quartal</span></div><div><b>${Math.round(b.zahl)}</b><span class="leise">Kunden am Tag</span></div></div>
-   <p class="klein leise">Kundschaft: ${b.kunden.map(x=>`${x[0]} ${x[1]<0?'−':''}${Math.round(Math.abs(x[1]))}`).join(', ')}.${b.extra.length?` Feste Einnahmen: ${b.extra.map(x=>`${x[0]} ${dm(x[1])}`).join(', ')}.`:''}</p>
-   <h3 style="margin-top:18px">Was kostet die Schrippe?</h3><div class="preise">${[['billig','Billig'],['normal','Normal'],['teuer','Teuer']].map(([i,n])=>`<button class="neben" data-a="preis" data-x="${i}" aria-pressed="${s.preis===i}">${n}</button>`).join('')}</div>
-   <h3>Ausbauen</h3><p class="klein leise">Kostet keinen Abend, nur Geld aus deiner Kasse.</p><div class="liste">${[...S.AUSBAU].filter(a=>!s.ausbau[a.id]).sort((a,b)=>S.fehlt(s,a).length-S.fehlt(s,b).length).map(a=>zeile(a,true)).join('')||'<p style="padding:14px 0">Mehr Bäckerei geht nicht.</p>'}</div>${Object.keys(s.ausbau).length?`<p class="klein leise" style="margin-top:12px"><b>Hast du schon:</b> ${S.AUSBAU.filter(a=>s.ausbau[a.id]).map(a=>a.name).join(', ')}</p>`:''}`},
-  zeit:()=>{const ab=s.abende<1,z=(id,n,t,k,aus)=>`<div><div><h3>${n}</h3><p class="klein leise">${t}</p></div><div class="tun"><button class="neben" data-a="aktion" data-x="${id}" ${s.getan[id]||aus?'disabled':''}>${s.getan[id]?'Erledigt':'Machen'}<small>${k}</small></button></div></div>`;
-   return `<div class="liste">${z('haushalt','Den Haushalt durchgehen','Alte Verträge kündigen, Rechnungen prüfen. Bringt der Gemeinde 10.000 €.','1 Abend',ab)}${z('backen','In der Backstube stehen','Extraschicht für die eigene Kasse. Bringt dir 2.500 €.','1 Abend',ab)}${z('sprechen','Bürgersprechstunde','Zwei Stunden Schlaglöcher, Hunde und Hecken. Alle fühlen sich gehört, das Gerede lässt nach.','1 Abend',ab)}${z('spende','Der Gemeinde etwas spenden','Neue Trikots und Bücher aus deiner eigenen Tasche. Das dämpft das Gerede.','4.000 €, kein Abend',s.p<4)}
-   <div><div><h3>Jemanden besuchen</h3><p class="klein leise">Ein Abend am Küchentisch schafft Vertrauen. Bei Erika hört danach auch das Gerede etwas auf.</p></div><div class="tun">${Object.keys(S.LEUTE).map(id=>`<button class="neben" data-a="besuch" data-x="${id}" ${ab||s.getan['b_'+id]?'disabled':''}>${kurz(id)}</button>`).join('')}</div></div></div>`}
+  dorf:()=>{const l=S.PROJEKTE.filter(p=>!s.gebaut[p.id]&&(filter==='frei'?!S.fehlt(s,p).length:p.g===filter));
+   return `${werte()}<div id="filter">${[['frei','Möglich'],...Object.entries(KURZ)].map(([i,n])=>`<button data-a="filter" data-x="${i}" aria-pressed="${filter===i}">${n}</button>`).join('')}</div>
+   <div class="karten">${l.map(p=>karteBau(p,false)).join('')||'<p>Hier ist alles gebaut.</p>'}</div>${fertig(S.PROJEKTE.filter(p=>s.gebaut[p.id]),S.PROJEKTE.length)}`},
+  back:()=>{const b=S.backbilanz(s);return `<div class="zahlen"><div><b class="${b.gewinn<0?'minus':'plus'}">${vz(b.gewinn)}${dm(Math.abs(b.gewinn))}</b><span class="leise">${Z('p')} in diesem Quartal</span></div><div><b>${Math.round(b.zahl)}</b><span class="leise">${Z('e')} Kunden am Tag</span></div></div>
+   <h3>Schrippenpreis</h3><div class="preise">${[['billig','Billig'],['normal','Normal'],['teuer','Teuer']].map(([i,n])=>`<button class="neben" data-a="preis" data-x="${i}" aria-pressed="${s.preis===i}">${n}</button>`).join('')}</div>
+   <div class="karten">${S.AUSBAU.filter(a=>!s.ausbau[a.id]).sort((a,b)=>S.fehlt(s,a).length-S.fehlt(s,b).length).map(a=>karteBau(a,true)).join('')||'<p>Mehr Bäckerei geht nicht.</p>'}</div>${fertig(S.AUSBAU.filter(a=>s.ausbau[a.id]),S.AUSBAU.length)}`},
+  zeit:()=>{const ab=s.abende<1,z=(id,mo,n,t,k,aus)=>`<article class="bau"><div class="bild">${Motive.bild(mo)}</div><div><h3>${n}</h3><p class="klein leise">${t}</p></div><div class="tun"><button class="neben" data-a="aktion" data-x="${id}" ${s.getan[id]||aus?'disabled':''}>${s.getan[id]?'Erledigt':k}</button></div></article>`, A=Z('mond')+' Machen';
+   return `<h3>Jemanden besuchen ${Z('mond')}</h3><div class="besuche">${Object.keys(S.LEUTE).map(id=>`<button data-a="besuch" data-x="${id}" ${ab||s.getan['b_'+id]?'disabled':''}>${kopf(id)}${kurz(id)}</button>`).join('')}</div>
+   <div class="karten" style="margin-top:20px">${z('backen','ofen','Nachts backen','Bringt dir 2.500 €.',A,ab)}${z('haushalt','pruefer','Rechnungen prüfen','Bringt der Gemeinde 10.000 €.',A,ab)}${z('sprechen','podium','Sprechstunde','Weniger Gerede, alle freuen sich etwas.',A,ab)}${z('spende','familien','Etwas spenden','Weniger Gerede. Kostet keinen Abend.','4.000 € geben',s.p<4)}</div>`}
 };
 function zeige(){
-  $('zeit').textContent=s.q<=LETZTES?`${S.QUARTALE[s.q]}, Quartal ${s.q+1} von ${LETZTES+1}`:'Wahlabend 2029';
+  $('zeit').textContent=s.q<=LETZTES?`${S.QUARTALE[s.q]} (${s.q+1} von ${LETZTES+1})`:'Wahlabend 2029';
   $('neu').textContent=sicher?'Wirklich? Noch einmal tippen':'Neu anfangen'; $('neu').hidden=s.phase==='intro';
   $('musik').textContent='Musik: '+(Ton.laut.musik?'an':'aus'); $('klang').textContent='Geräusche: '+(Ton.laut.klang?'an':'aus'); Ton.stelle(S.QUARTALE[Math.min(s.q,LETZTES)].split(' ')[0]);
   const b=Bild.dorf(s,S.QUARTALE[Math.min(s.q,LETZTES)]); if(b!==bild){const x=$('dorf').scrollLeft; $('dorf').innerHTML=b; if(bild) $('dorf').scrollLeft=x; bild=b;}
-  document.querySelector('#stand .breit').innerHTML=[[gm(s.g),'Gemeindekasse'],[dm(s.p),'Deine Bäckerei'],[s.e,'Einwohner'],[Math.round(S.entwicklung(s))+' von 100','Entwicklung'],[redenText(s.r),'Gerede über dich'],[Math.round(S.mittel(s))+' von 100','Vertrauen']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
-  $('leute').innerHTML=Object.entries(S.LEUTE).map(([id,L])=>{const [v,n]=L.name.split(' ');return `<button data-a="leute" data-x="${id}" aria-expanded="${offen===id}" aria-label="${L.name}, Vertrauen ${Math.round(s.vertrauen[id])} von 100">${kopf(id)}${v}<span class="nach"> ${n}</span><span class="balken"><i style="width:${s.vertrauen[id]}%"></i></span></button>`}).join('');
+  document.querySelector('#stand .breit').innerHTML=[[gm(s.g),'Gemeinde','g'],[dm(s.p),'Bäckerei','p'],[s.e,'Leute','e'],[redenText(s.r),'Gerede','r']].map(x=>`<div><b>${x[0]}</b><span>${Z(x[2])}${x[1]}</span></div>`).join('');
+  $('leute').innerHTML=Object.entries(S.LEUTE).map(([id,L])=>{const v=kurz(id);return `<button data-a="leute" data-x="${id}" aria-expanded="${offen===id}" aria-label="${L.name}, Vertrauen ${Math.round(s.vertrauen[id])} von 100">${kopf(id)}${v}<span class="balken"><i style="width:${s.vertrauen[id]}%"></i></span></button>`}).join('');
   $('spiel').innerHTML=karteLeute()+VIEWS[s.phase]();
   if(ziel){const o=$('dorf'),w=o.scrollWidth; o.scrollTo({left:ziel/1800*w-o.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); ziel=null;}
   try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
 }
 const TUN={
-  weiter:()=>S.weiter(s), ton:x=>Ton.schalte(x), wahl:x=>S.waehle(s,+x), tab:x=>{tab=x}, preis:x=>{s.preis=x}, leute:x=>{offen=offen===x?null:x}, zu:()=>{offen=null}, ende:()=>S.beende(s),
-  bau:(x,o)=>{const d=S.baue(s,x,o),p=S.PROJEKTE.find(p=>p.id===x); if(d){meldung={t:`${p.name}: gebaut.`,d,bild:x}; ziel=Bild.ORT[x][0]}},
+  schritt:x=>{schritt=x},
+  weiter:()=>S.weiter(s), ton:x=>Ton.schalte(x), wahl:x=>{S.waehle(s,+x);schritt='folge'}, tab:x=>{tab=x}, preis:x=>{s.preis=x}, leute:x=>{offen=offen===x?null:x}, zu:()=>{offen=null}, ende:()=>S.beende(s),
+  bau:(x,o)=>{const d=S.baue(s,x,o),p=S.PROJEKTE.find(p=>p.id===x); if(d){meldung={t:`Geschafft: ${p.name}`,w:p.text,d,bild:x}; ziel=Bild.ORT[x][0]}},
   antwort:(x,o)=>S.antworte(s,+x,+o), filter:x=>{filter=x},
-  antrag:x=>{if(S.beantrage(s,x)) meldung={t:`EU-Antrag für „${S.PROJEKTE.find(p=>p.id===x).name}“ abgeschickt. 48 Seiten, mit Anlage F.`,d:{}}},
-  antragB:x=>{const d=S.beantrage(s,x,true); if(d) meldung={t:`EU-Antrag für „${S.AUSBAU.find(p=>p.id===x).name}“ abgeschickt. Dass du ihn für dich selbst stellst, fällt auf.`,d}},
-  ausbau:x=>{const d=S.baueAus(s,x); if(d) meldung={t:`${S.AUSBAU.find(a=>a.id===x).name}: gekauft.`,d}},
-  aktion:x=>{const d=S.aktion(s,x); if(d) meldung={t:{haushalt:'Du hast drei Faxverträge gekündigt.',sprechen:'Es ging vor allem um Hecken.',backen:'Eine lange Nacht, aber es hat sich gelohnt.',spende:'Die Spende steht in der Dorfgruppe. Du hast sie nicht selbst gepostet.'}[x],d}},
-  besuch:x=>{const d=S.besuche(s,x); if(d) meldung={t:`Ein Abend bei ${kurz(x)}.`,d}},
+  antrag:x=>{if(S.beantrage(s,x)) meldung={t:`EU-Antrag für „${S.PROJEKTE.find(p=>p.id===x).name}“ abgeschickt. 48 Seiten!`,d:{}}},
+  antragB:x=>{const d=S.beantrage(s,x,true); if(d) meldung={t:`EU-Antrag für „${S.AUSBAU.find(p=>p.id===x).name}“ abgeschickt. Das fällt auf.`,d}},
+  ausbau:x=>{const d=S.baueAus(s,x); if(d) meldung={t:`${S.AUSBAU.find(a=>a.id===x).name}`,w:S.AUSBAU.find(a=>a.id===x).text,d}},
+  aktion:x=>{const d=S.aktion(s,x); if(d) meldung={t:{haushalt:'Du hast drei Faxverträge gekündigt.',sprechen:'Es ging vor allem um Hecken.',backen:'Eine lange Nacht, aber es hat sich gelohnt.',spende:'Danke für die Spende!'}[x],d}},
+  besuch:x=>{const d=S.besuche(s,x); if(d) schritt='bau',meldung={t:`Ein Abend bei ${kurz(x)}.`,d}},
   frisch:()=>{s=S.neu([...Object.keys(s.wahlen),...s.gelesen]);filter='frei';tab='dorf';offen=null}
 };
 document.addEventListener('click',e=>{
-  const k=e.target.closest('[data-a]'); if(!k||k.disabled) return; Ton.wecke(); const a=k.dataset.a, x=k.dataset.x, vor=s.phase, alt=s;
+  const k=e.target.closest('[data-a]'); if(!k||k.disabled) return; Ton.wecke(); const a=k.dataset.a, x=k.dataset.x, vor=s.phase, alt=s, vs=schritt;
   if(a==='neu'){ if(sicher){TUN.frisch();sicher=false;} else sicher=true; } else { sicher=false; if(!['bau','ausbau','aktion','besuch','antrag','antragB'].includes(a)) meldung=null; TUN[a](x,k.dataset.o); }
   Ton.spiele(s.phase!==vor&&s.phase==='wahl'?(S.wahl(s).sieg?'sieg':'niederlage'):s.phase==='pleite'&&vor!=='pleite'?'niederlage':a==='ende'?'turm':a==='weiter'?(s.ev==='storch'?'storch':'papier'):
     ({wahl:'wahl',ausbau:'kasse',bau:'bauen',besuch:'tuer',antrag:'papier',antragB:'papier'})[a]||(a==='aktion'?{backen:'ofen',haushalt:'papier',sprechen:'tuer',spende:'kasse'}[x]:'klick'));
-  if(s.phase!==vor||s!==alt){ offen=null; if(s.phase==='planen') tab='dorf'; }
+  if(s.phase!==vor||s!==alt){ offen=null; if(s.phase==='planen') tab='dorf'; } else if(a==='schritt') offen=null;
   zeige();
   const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
-  if(s.phase!==vor||s!==alt){ $('spiel').focus({preventScroll:true}); (['intro','wahl'].includes(s.phase)||s.phase==='bericht'?$('dorf'):$('leute')).scrollIntoView({behavior:ruhig}); }
-  else { [...document.querySelectorAll(`[data-a="${a}"]`)].find(n=>n.dataset.x===x&&(n.dataset.o||'')===(k.dataset.o||''))?.focus({preventScroll:true}); if(['bau','ausbau','aktion','besuch','antrag','antragB'].includes(a)&&meldung) document.querySelector('[role=status]')?.scrollIntoView({behavior:ruhig,block:'center'}); }
+  if(s.phase!==vor||s!==alt||schritt!==vs){ $('spiel').focus({preventScroll:true}); (['intro','wahl','bericht'].includes(s.phase)?$('dorf'):$('spiel')).scrollIntoView({behavior:ruhig}); }
+  else { [...document.querySelectorAll(`[data-a="${a}"]`)].find(n=>n.dataset.x===x&&(n.dataset.o||'')===(k.dataset.o||''))?.focus({preventScroll:true}); if(['bau','ausbau','aktion','besuch','antrag','antragB'].includes(a)&&meldung) document.querySelector('[role=status]')?.scrollIntoView({behavior:ruhig,block:'nearest'}); }
 });
 function start(d){
   let alt=d&&d.s; if(!alt) try{alt=JSON.parse(localStorage.getItem(KEY))}catch{}

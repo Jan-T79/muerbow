@@ -122,23 +122,24 @@ const Spiel = (() => {
 
   function beende(s) {
     if (s.phase!=='planen') return false;
-    const vor={ ...s.vertrauen }, b=backbilanz(s), ein=einnahmen(s), noten=[], alle=x=>{ for (const id of ids) s.vertrauen[id]=klemm(s.vertrauen[id]+x); };
+    const vor={ ...s.vertrauen }, b=backbilanz(s), ein=einnahmen(s), noten=[], weg=[], alle=x=>{ for (const id of ids) s.vertrauen[id]=klemm(s.vertrauen[id]+x); };
     s.p+=b.gewinn; s.g+=ein;
-    for (const x of s.post) if (x.antwort===null) { const id=nachricht(x.id).wer; s.vertrauen[id]=klemm(s.vertrauen[id]-SCHWER.ignoriert); noten.push(`${LEUTE[id].name} sieht zwei blaue Haken und keine Antwort von dir.`); }
-    for (const [l,z] of [[s.eu,proj],[s.euB,aus]]) for (const id in l) if (l[id]==='offen') { l[id]='ja'; noten.push(`Post aus Brüssel: Die EU zahlt ${z(id).eu} % für „${z(id).name}“.`); }
+    for (const x of s.post) if (x.antwort===null) { const id=nachricht(x.id).wer; s.vertrauen[id]=klemm(s.vertrauen[id]-SCHWER.ignoriert); noten.push(`${LEUTE[id].name} wartet noch auf deine Antwort.`); }
+    for (const [l,z] of [[s.eu,proj],[s.euB,aus]]) for (const id in l) if (l[id]==='offen') { l[id]='ja'; noten.push(`Die EU zahlt ${z(id).eu} % für „${z(id).name}“!`); }
     const zuzug=Math.round(klemm((s.w-34)/8+(s.k-26)/14+(s.t-15)/30+(s.u-20)/30,-5,8)); s.e+=zuzug;
-    if (zuzug<0) noten.push(`${-zuzug} Leute sind weggezogen. Es fehlt vor allem an Arbeit.`); else if (zuzug>0) noten.push(`${zuzug} Leute sind nach Mürbow gezogen.`);
+    if (zuzug<0) noten.push(`${-zuzug} Leute sind weggezogen. Es fehlt Arbeit.`); else if (zuzug>0) noten.push(`${zuzug} Leute sind nach Mürbow gezogen.`);
     for (const id of ids) { const v=s.vertrauen[id]; s.vertrauen[id]=klemm(v-s.r/22*(id==='sauer'?1.4:1)-SCHWER.grund-s.q*SCHWER.jeQuartal-Math.max(0,v-55)*.05); }
     for (const k of ['w','k','t','u']) s[k]=klemm(s[k]-.8-Math.max(0,s[k]-50)*.02);
-    if (s.q===3) noten.push('Der Anfangsbonus ist aufgebraucht. Die Leute erwarten jetzt mehr von dir.');
-    for (const id of ids) if (s.q-s.beachtet[id]>=SCHWER.vergessenNach) { s.vertrauen[id]=klemm(s.vertrauen[id]-SCHWER.vergessen); noten.push(`${LEUTE[id].name} fühlt sich von dir vergessen.`); }
-    if (s.p<3) { alle(-SCHWER.laden); noten.push('In deiner Bäckerei fehlt das Geld für Mehl, um neun ist alles ausverkauft. Das Dorf fragt sich, ob du auch die Gemeinde so führst.'); }
+    if (s.q===3) noten.push('Die Leute erwarten jetzt mehr von dir.');
+    for (const id of ids) if (s.q-s.beachtet[id]>=SCHWER.vergessenNach) { s.vertrauen[id]=klemm(s.vertrauen[id]-SCHWER.vergessen); weg.push(LEUTE[id].name.split(' ')[0]); }
+    if (weg.length) noten.push(`Fühlt sich vergessen: ${weg.join(', ')}.`);
+    if (s.p<3) { alle(-SCHWER.laden); noten.push('Dir fehlt Geld für Mehl. Das Dorf macht sich Sorgen.'); }
     const stolz=s.r<20 ? klemm((betriebswert(s)-24)*SCHWER.stolz,0,SCHWER.stolzMax) : 0;
-    if (stolz) { alle(stolz); if (stolz>=1) noten.push('Deine Bäckerei läuft gut, und keiner redet schlecht darüber. Darauf ist das Dorf auch ein wenig stolz.'); }
-    if (s.r>=30) noten.push('Im Dorf wird über deine Geschäfte geredet. Das kostet dich bei allen Vertrauen.');
-    if (s.preis==='billig') wirke(s,{v:{sauer:1.9,mia:1,wehr:1}}); if (s.preis==='teuer') { wirke(s,{r:1,v:{sauer:-2.5,mia:-1.2,wehr:-1}}); noten.push('Erika hat deine Preise in die Dorfgruppe gestellt. Mit Foto.'); }
+    if (stolz) { alle(stolz); if (stolz>=1) noten.push('Das Dorf ist stolz auf deine Bäckerei.'); }
+    if (s.r>=30) noten.push('Alle reden über deine Geschäfte. Das kostet Vertrauen.');
+    if (s.preis==='billig') wirke(s,{v:{sauer:1.9,mia:1,wehr:1}}); if (s.preis==='teuer') { wirke(s,{r:1,v:{sauer:-2.5,mia:-1.2,wehr:-1}}); noten.push('Erika postet deine Preise. Mit Foto.'); }
     s.r=klemm(s.r-2);
-    if (s.flags.versprechen && s.q-s.flags.versprochenIn>=3) { s.flags.versprechen=false; wirke(s,{r:5,v:{mia:-22,sauer:-3}}); merke(s,{mia:'Du hast einen Jugendclub versprochen. Ich habe den Screenshot noch.'}); noten.push('Mia hat lange auf den Jugendclub gewartet. Jetzt wartet sie nicht mehr.'); }
+    if (s.flags.versprechen && s.q-s.flags.versprochenIn>=3) { s.flags.versprechen=false; wirke(s,{r:5,v:{mia:-22,sauer:-3}}); merke(s,{mia:'Du hast einen Jugendclub versprochen. Ich habe den Screenshot noch.'}); noten.push('Der versprochene Jugendclub fehlt. Mia ist enttäuscht.'); }
     s.bericht={ quartal:QUARTALE[s.q], backen:b.gewinn, gemeinde:ein, zuzug, noten, vertrauen:je(id=>s.vertrauen[id]-vor[id]) };
     s.folge=null;
     if (s.p<-6) { s.phase='pleite'; return true; }
