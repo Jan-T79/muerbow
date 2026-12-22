@@ -180,9 +180,9 @@ function einTag() {
   }
   Ton.stelle(zeit()); sichere(); rahmen();
 }
-let letzt=0; const ruht=()=>s.phase!=='spiel'||offen||planen||!tempo;
+let letzt=0, traege=0, bilder=0; const ruht=()=>s.phase!=='spiel'||offen||planen||!tempo;
 function lauf(t) {
-  requestAnimationFrame(lauf); if(t-letzt<15) return; const dt=Math.min(.1,(t-letzt)/1000); letzt=t; const still=ruht();
+  requestAnimationFrame(lauf); if(t-letzt<15) return; const roh=t-letzt, dt=Math.min(.1,roh/1000); letzt=t; if(roh<400){ traege+=roh; if(++bilder>=60){ if(traege/bilder>42) K.groeber(); traege=bilder=0; } } const still=ruht();
   if(!still){ rest+=dt/TAG[tempo]; if(rest>=1){ rest=0; einTag(); } if(s.ich){ const i=$('ich').querySelector('i'); if(i) i.style.width=Math.min(100,100*(s.tag+rest-s.ich.von)/(s.ich.bis-s.ich.von))+'%'; } }
   K.setzeTeil(rest); K.zeichne(s,dt,zeit(),still?(s.phase==='spiel'?0:1):tempo===2?2:1); setzeBlasen();
 }

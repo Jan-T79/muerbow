@@ -59,12 +59,20 @@ const Haeuser = (() => {
     const blume=(x,y,col)=>{ ell(x,y,.1,1.8,1.6,col); };
     function schirm(x,y,col='#e4553f') { l([[x,y,0],[x,y,.8]],'#8a6a4a',2); const [a,b]=pt(x,y,.72); c.beginPath(); c.moveTo(a-15,b+3); c.quadraticCurveTo(a,b-17,a+15,b+3); c.quadraticCurveTo(a,b+9,a-15,b+3); c.fillStyle=col; c.fill(); c.beginPath(); c.moveTo(a-5,b+5.5); c.quadraticCurveTo(a-4,b-8,a,b-8.5); c.quadraticCurveTo(a+4,b-8,a+5,b+5.5); c.fillStyle='#fff6e2'; c.fill(); }
     const tisch=(x,y)=>{ ell(x,y,.28,7,3.8,'#f6ead2'); l([[x,y,0],[x,y,.25]],'#8a6a4a',2); for(const [a,b] of [[-.22,0],[.22,0]]) quader(x+a-.05,y+b-.05,0,.1,.1,.17,'#b07a4a'); };
-    function auto(x,y,quer,col,art) { // quer: fährt entlang y
-      const L=art==='wagen'||art==='bus'?1.05:.78, B=.4, w=quer?B:L, d=quer?L:B, H=art==='bus'?.62:art==='wagen'?.58:.26; ell(x+w/2,y+d/2,0,26*L,11*L,'#2a235033');
-      const rad=(a,b)=>ell(a,b,.08,3.6,4,'#33303c'); if(quer){ rad(x+w,y+d*.2); rad(x+w,y+d*.8); } else { rad(x+w*.2,y+d); rad(x+w*.8,y+d); }
-      quader(x,y,.08,w,d,H,col);
-      if(art==='bus'||art==='wagen'){ if(quer) seite(x+w,y+.08,.4,d-.16,.2,'#8cc8dc'); else vorn(y+d,x+.08,.4,w-.16,.2,'#a9dcec'); if(art==='wagen'){ if(!quer) text('Bäcker',x+w/2,y+d,.27,7,'#fff'); } return; }
-      const a=quer?[x+.05,y+.18,.34]:[x+.18,y+.05,.34], cw=quer?.3:.42, cd=quer?.42:.3; quader(a[0],a[1],a[2],cw,cd,.2,'#a9dcec',col);
+    // quer: steht entlang y. r: Fahrtrichtung, 1 = nach rechts unten (man sieht die Scheinwerfer), -1 = weg (Rücklichter)
+    function auto(x,y,quer,col,art,r=1) {
+      const gross=art==='bus'||art==='wagen', L=art==='bus'?1.35:art==='wagen'?1.1:.92, B=.4, si=dunkel(col,.2);
+      // längs a (0 bis L), quer b (0 bis B): so passt eine Zeichnung für beide Richtungen
+      const P=(a,b,z)=>quer?[x+b,y+a,z]:[x+a,y+b,z], lang=quer?B:B, seiteF=(p,cc)=>f(p.map(q=>P(q[0],lang,q[1])),cc), endeF=(a,b0,b1,z0,z1,cc)=>f([P(a,b0,z0),P(a,b1,z0),P(a,b1,z1),P(a,b0,z1)],cc);
+      const sF=quer?si:col, eF=quer?col:si, glasS=quer?'#86bdd2':'#b5e3f0', glasE=quer?'#b5e3f0':'#86bdd2';
+      f([P(-.04,-.05,0),P(L+.06,-.05,0),P(L+.06,B+.05,0),P(-.04,B+.05,0)],'rgba(38,40,80,.22)');
+      const h=gross?.66:.27, u=.09; // Kasten
+      seiteF([[0,u],[L,u],[L,h],[0,h]],sF); endeF(L,0,B,u,h,eF); f([P(0,0,h),P(L,0,h),P(L,B,h),P(0,B,h)],hell(col,.28));
+      if(gross){ for(let i=0;i<(art==='bus'?4:1);i++){ const w=art==='bus'?.27:.22, a=art==='bus'?.08+i*.31:L-.32; seiteF([[a,.36],[a+w,.36],[a+w,.57],[a,.57]],glasS); } endeF(L,.05,B-.05,.36,.58,glasE); if(art==='wagen'&&!quer) text('Bäcker',x+.4,y+B,.38,8,'#fff'); }
+      else { const a0=.16,a1=.68,d0=.26,d1=.56,z=.46; // Kabine, nach oben schmaler
+        f([P(a0,.03,h),P(a1,.03,h),P(d1,.07,z),P(d0,.07,z)],glasS); seiteF([[a0,h],[a1,h],[d1,z],[d0,z]],glasS); f([P(a1,.02,h),P(a1,B,h),P(d1,B-.03,z),P(d1,.05,z)],glasE); f([P(d0,.05,z),P(d1,.05,z),P(d1,B-.03,z),P(d0,B-.03,z)],hell(col,.2)); const m=(a0+a1)/2; l([P(m,B,h),P(m,B-.015,z)],col,2); l([P(a0,B,h),P(d0,B-.03,z),P(d1,B-.03,z),P(a1,B,h)],col,1.2); }
+      const licht=r>0?'#fff3b0':'#e0342a'; endeF(L+.005,.03,.11,h*.5,h*.5+.09,licht); endeF(L+.005,B-.11,B-.03,h*.5,h*.5+.09,licht); endeF(L+.005,.14,B-.14,.12,.18,'#fffdf6');
+      for(const a of [L*.2,L*.8]){ const [p,q]=pt(...P(a,B+.01,.09)); c.save(); c.translate(p,q); c.transform(1,quer?-.5:.5,0,1,0,0); c.beginPath(); c.arc(0,0,3.9,0,7); c.fillStyle='#2f2b38'; c.fill(); c.beginPath(); c.arc(0,0,1.6,0,7); c.fillStyle='#d5d9e0'; c.fill(); c.restore(); }
     }
     const fahne=(x,y,h,a='#e4553f',b='#fff6e2')=>{ l([[x,y,0],[x,y,h]],'#e8e2d8',2); f([[x,y,h],[x+.42,y,h],[x+.42,y,h-.14],[x,y,h-.14]],a); f([[x,y,h-.14],[x+.42,y,h-.14],[x+.42,y,h-.28],[x,y,h-.28]],b); };
     const zaun=(p,col='#f3ead6')=>{ for(let i=1;i<p.length;i++){ const [a,b]=[p[i-1],p[i]], n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.22)); for(let k=0;k<=n;k++){ const X=a[0]+(b[0]-a[0])*k/n, Y=a[1]+(b[1]-a[1])*k/n; l([[X,Y,0],[X,Y,.24]],col,1.6); } l([[...a,.18],[...b,.18]],col,1.6); } };
@@ -130,7 +138,7 @@ const Haeuser = (() => {
     gruender:{ h:3, z:m=>{ m.quader(0,0,0,2.4,2,.85,'#f2ead8'); m.quader(.35,.1,.85,1.9,1.6,.8,'#4a9ac0',m.schnee?'#fff':'#8fc77a'); for(let i=0;i<5;i++) m.vorn(1.7,.45+i*.35,1,.28,.5,'#cdeef6'); for(let i=0;i<4;i++) m.seite(2.25,.22+i*.36,1,.28,.5,'#8cc8dc'); for(const x of [.2,.65,1.55,2]) m.fv(2,x-.02,.25,.28,.4); m.tv(2,1.04,.36,.62,'#e4553f'); for(const y of [.35,.95,1.5]) m.fs(2.4,y,.25,.28,.4); m.baum(.8,.7,.55,3); const [a,b]=pt(1.5,.7,1.65); m.c.fillStyle='#fffaf0'; m.c.beginPath(); m.c.moveTo(a-6,b); m.c.quadraticCurveTo(a-7,b-22,a,b-31); m.c.quadraticCurveTo(a+7,b-22,a+6,b); m.c.fill(); m.c.fillStyle='#e4553f'; m.c.beginPath(); m.c.moveTo(a-4.6,b-20); m.c.quadraticCurveTo(a-3,b-27,a,b-31); m.c.quadraticCurveTo(a+3,b-27,a+4.6,b-20); m.c.fill(); m.c.beginPath(); m.c.arc(a,b-14,2.8,0,7); m.c.fillStyle='#4aa8dc'; m.c.fill(); } },
     wind:{ h:5.2, z:m=>{ const [a,b]=pt(.3,.3,0), H=4.6*HZ, g=m.c.createLinearGradient(a-6,0,a+6,0); g.addColorStop(0,'#fff'); g.addColorStop(1,'#bcc6d0'); m.c.fillStyle=g; m.c.beginPath(); m.c.moveTo(a-6,b); m.c.lineTo(a-2.6,b-H); m.c.lineTo(a+2.6,b-H); m.c.lineTo(a+6,b); m.c.fill(); m.quader(-.05,.6,0,.3,.2,.4,'#9fb0b8'); } },
     filiale:{ h:1.8, z:m=>{ m.haus({ w:1.6,d:1.3,h:.85,rh:.55,wand:'#fae6bd',dach:'#cf4a34',ohneGiebel:1,fenS:2 }); m.vorn(1.3,.2,.28,.75,.36,'#ffe7a6'); m.tv(1.3,1.12,.28,.56,'#2f7d6b'); for(let i=0;i<7;i++) m.f([[.08+i*.21,1.3,.82],[.29+i*.21,1.3,.82],[.29+i*.21,1.58,.64],[.08+i*.21,1.58,.64]],i%2?'#fff6e2':'#dc4a38'); m.schirm(.3,1.8); m.tisch(.3,1.85); m.kugel(1.7,1.45,.7,5,'#f7a8c4'); m.kugel(1.7,1.45,.92,4,'#fff3c9'); } },
-    billi:{ h:1.6, z:m=>{ m.quader(0,0,0,2.4,1.8,.95,'#ffd21f',m.schnee?'#fff':'#e8e4da'); m.vorn(1.8,0,.62,2.4,.33,'#d42f22'); m.text('BILLI',1.2,1.8,.78,11,'#ffe14a'); m.vorn(1.8,.7,0,1,.52,'#a9dcec'); m.auto(.2,2,0,'#8894a0'); } },
+    billi:{ h:1.6, z:m=>{ m.quader(0,0,0,2.4,1.8,.95,'#ffd21f',m.schnee?'#fff':'#e8e4da'); m.vorn(1.8,0,.62,2.4,.33,'#d42f22'); m.text('BILLI',1.2,1.8,.78,11,'#ffe14a'); m.vorn(1.8,.7,0,1,.52,'#a9dcec'); m.auto(.2,2,0,'#3f8fd0'); } },
     hotel:{ h:3.2, z:m=>{ m.haus({ w:2.2,d:1.7,h:1.95,rh:.7,wand:'#fdfaf3',dach:'#4f6a8a',fenV:4,fenS:3,stock:3,tuer:1.1 }); m.vorn(1.7,.62,.68,.96,.22,'#4f6a8a'); m.text('Hotel',1.1,1.7,.79,9,'#ffe08a'); m.busch(.2,1.9,5); m.busch(2,1.9,5); } },
   };
   // Zuhause der fünf Hauptfiguren, soweit es kein eigenes Gebäude ist

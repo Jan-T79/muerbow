@@ -91,8 +91,8 @@ const Karte = (() => {
   function route(a,b){ const [x,y]=a,[X,Y]=b, qa=Math.abs(y-11.5)<.9, qb=Math.abs(Y-11.5)<.9, w=[]; if(!qa&&Math.abs(x-11.5)>.9) w.push([x,11.5]); else if(!(qa&&qb)&&!(Math.abs(x-11.5)<=.9&&Math.abs(X-11.5)<=.9)) w.push([11.5,11.5]); if(!qb&&Math.abs(X-11.5)>.9){ if(!qa) w.push([11.5,11.5]); w.push([X,11.5]); } w.push(b); return w; }
   const FARBEN=['#e4553f','#3f8fd0','#ffd257','#5fb35a','#f08ac0','#7b5aa6','#f0a03a','#4aa8a0'], HAARE=['#5a3a2a','#c98a45','#2e2a3a','#e6c06a','#b5502e','#9a9aa6'];
   function bevoelkere(s,zeit) {
-    const soll=Math.round(Math.min(26,6+(s.e-400)/12+s.t/9+s.k/14)*(zeit==='Winter'?.7:1)*(B<600?.75:1)); while(leute.length<soll){ const a=knoten(waehle(STR)); leute.push({ x:a[0]+Math.random(),y:a[1],ziel:[],o:(Math.random()<.5?-1:1)*(.24+Math.random()*.14),v:.45+Math.random()*.35,kleid:waehle(FARBEN),haar:waehle(HAARE),kind:Math.random()<.25,rad:s.gebaut.rad&&Math.random()<.35,warte:Math.random()*3 }); } if(leute.length>soll+2) leute.length=soll;
-    const av=Math.min(5,1+Math.floor(s.w/22)); while(autos.length<av) autos.push({ x:-30-Math.random()*40,r:Math.random()<.5?1:-1,col:waehle(['#e4553f','#4a8fc4','#f2f0ea','#ffd257','#6a7280']),art:'',v:2+Math.random() });
+    const soll=Math.round(Math.min(26,6+(s.e-400)/12+s.t/9+s.k/14)*(zeit==='Winter'?.7:1)*(B<600?.75:1)); while(leute.length<soll){ const a=knoten(waehle(STR)); leute.push({ x:a[0]+Math.random(),y:a[1],ziel:[],o:(Math.random()<.5?-1:1)*(.56+Math.random()*.12),v:.45+Math.random()*.35,kleid:waehle(FARBEN),haar:waehle(HAARE),kind:Math.random()<.25,rad:s.gebaut.rad&&Math.random()<.35,warte:Math.random()*3 }); } if(leute.length>soll+2) leute.length=soll;
+    const av=Math.min(5,1+Math.floor(s.w/22)); while(autos.length<av) autos.push({ x:-30-Math.random()*40,r:Math.random()<.5?1:-1,col:waehle(['#e4553f','#4a8fc4','#f2f0ea','#ffd257','#5fb35a']),art:'',v:2+Math.random() });
     const bus=autos.find(a=>a.art==='bus'); if(s.gebaut.bus&&!bus) autos.push({ x:-30,r:1,col:'#2f8f4a',art:'bus',v:1.9 }); const wg=autos.find(a=>a.art==='wagen'); if(s.ausbau.wagen&&!wg) autos.push({ x:14,r:1,col:'#dc4a38',art:'wagen',v:1.7 });
   }
   function geh(p,dt){ if(p.warte>0){ p.warte-=dt; return; } if(!p.ziel.length){ p.ziel=route([p.x,p.y],knoten(waehle(STR))); p.warte=Math.random()<.4?1+Math.random()*4:0; return; } const [X,Y]=p.ziel[0], dx=X-p.x, dy=Y-p.y, d=Math.hypot(dx,dy), v=p.v*(p.rad?2.2:1)*dt; if(d<=v){ p.x=X;p.y=Y;p.ziel.shift(); } else { p.x+=dx/d*v; p.y+=dy/d*v; p.quer=Math.abs(dy)>Math.abs(dx); p.links=(dx-dy)<0; } p.gang=(p.gang||0)+v*9; }
@@ -107,6 +107,12 @@ const Karte = (() => {
     c.fillStyle='#33283a'; c.beginPath(); c.arc(.3,-16.2,.75,0,7); c.arc(3,-16.2,.75,0,7); c.fill(); if(p.brille){ c.strokeStyle='#5b3b78'; c.lineWidth=.7; c.beginPath(); c.arc(.2,-16.2,1.6,0,7); c.stroke(); c.beginPath(); c.arc(3.3,-16.2,1.4,0,7); c.stroke(); } if(p.bart){ c.fillStyle=p.haar; c.beginPath(); c.ellipse(1.700,-14.300,2.300,.900,0,0,7); c.fill(); }
     if(p.koch){ c.fillStyle='#fff'; c.beginPath(); c.arc(-2.400,-24,2.900,0,7); c.arc(2.400,-24,2.900,0,7); c.arc(0,-25.500,3.200,0,7); c.fill(); c.fillRect(-4,-23.500,8,3.500); c.fillStyle='#d9382a'; c.fillRect(-1.400,-13.400,3.600,2); } else if(p.hut){ c.fillStyle=p.hut; c.beginPath(); c.arc(0,-19,5,Math.PI,0); c.fill(); c.fillRect(-5,-19.300,11,1.700); }
     c.restore();
+  }
+  // Autos bremsen für Leute auf der Fahrbahn und halten Abstand, nach ein paar Sekunden rollen sie langsam weiter
+  function bremse(a,t) {
+    const L=a.art==='bus'?1.35:a.art==='wagen'?1.1:.92, vorn=a.r>0?a.x+L:a.x, y=a.r>0?11.72:11.28, nah=(x,w)=>{ const d=(x-vorn)*a.r; return d>-.25&&d<w; };
+    const mensch=[...leute,ich].some(p=>p&&Math.abs(p.y+(p.quer?0:p.o||0)-y)<.34&&nah(p.x+(p.quer?p.o||0:0),1)), stau=autos.some(b=>b!==a&&b.r===a.r&&((b.x-a.x)*a.r>0||(b.x===a.x&&autos.indexOf(b)<autos.indexOf(a)))&&((a.r>0?b.x:b.x+(b.art==='bus'?1.35:b.art==='wagen'?1.1:.92))-vorn)*a.r<.6);
+    a.halt=mensch?(a.halt||0)+t:0; const soll=stau?0:mensch?(a.halt>4?.25:0):1; a.tempo=(a.tempo??1)+(soll-(a.tempo??1))*Math.min(1,t*6);
   }
   const ausschnitt=o=>{ const [a,b]=schirm(o.x+o.w/2,o.y+o.d/2); return a>-260*zoom&&a<B+260*zoom&&b>-140*zoom&&b<Hh+260*zoom; };
   function male(x,X,Y,ab=0) { const [a,b]=pt(X,Y); if(!ab) c.drawImage(x.k,a-x.li,b-x.ob,x.b,x.h); else { const q=x.k.height/x.h, y0=x.h*ab; c.drawImage(x.k,0,y0*q,x.k.width,x.k.height-y0*q,a-x.li,b-x.ob+y0,x.b,x.h-y0); } }
@@ -123,8 +129,8 @@ const Karte = (() => {
   function zeichne(s,dt,zeit,laeuft) {
     stand=s; uhr+=dt; if(!B) return; if(zielK){ const k=Math.min(1,dt*6); kx+=(zielK[0]-kx)*k; ky+=(zielK[1]-ky)*k; if(zielK[2]) zoom+=(zielK[2]-zoom)*k; if(Math.hypot(zielK[0]-kx,zielK[1]-ky)<.5) zielK=null; }
     bevoelkere(s,zeit); const t=laeuft?dt*Math.min(2,laeuft):0;
-    if(t){ leute.forEach(p=>geh(p,t)); autos.forEach(a=>{ a.x+=a.v*a.r*t; if(a.x>50||a.x<-28){ a.r*=-1; a.x=Math.max(-28,Math.min(50,a.x)); } }); }
-    if(s.ich){ if(!ich||ich.was!==s.ich.was+s.ich.von){ const z=ichZiel(s); ich={ ...LEUTE.ich, x:ich?.x??13.8, y:ich?.y??10.5, v:1.9, o:.1, was:s.ich.was+s.ich.von }; ich.ziel=route([ich.x,ich.y],z); } } else if(!ich) ich={ ...LEUTE.ich,x:13.8,y:10.5,ziel:[],v:1.9,o:.1,was:'' }; else if(ich.was){ ich.ziel=route([ich.x,ich.y],[13.8,10.5]); ich.was=''; }
+    if(t){ leute.forEach(p=>geh(p,t)); autos.forEach(a=>{ bremse(a,t); a.x+=a.v*a.tempo*a.r*t; if(a.x>50||a.x<-28){ a.r*=-1; a.x=Math.max(-28,Math.min(50,a.x)); } }); }
+    if(s.ich){ if(!ich||ich.was!==s.ich.was+s.ich.von){ const z=ichZiel(s); ich={ ...LEUTE.ich, x:ich?.x??13.8, y:ich?.y??10.5, v:1.9, o:.58, was:s.ich.was+s.ich.von }; ich.ziel=route([ich.x,ich.y],z); } } else if(!ich) ich={ ...LEUTE.ich,x:13.8,y:10.5,ziel:[],v:1.9,o:.58,was:'' }; else if(ich.was){ ich.ziel=route([ich.x,ich.y],[13.8,10.5]); ich.was=''; }
     if(ich.ziel.length){ ich.steht=0; if(t) geh(ich,t*1.4); } else ich.steht=1;
     c.setTransform(dpr*zoom,0,0,dpr*zoom,dpr*(B/2-kx*zoom),dpr*(Hh/2-ky*zoom)); gelaende(s,zeit);
     const l=sammle(s).filter(ausschnitt), bz=s.bau.filter(b=>!b.back).map(b=>({ ...ort(b.id,b.ort),id:b.id,bau:b })), rb=s.bau.find(b=>b.back);
@@ -135,7 +141,7 @@ const Karte = (() => {
     if(baueModus) for(const p of baueModus){ const o=ort(p.id,p.wo); if(p.zu||!D[p.id]) continue; dinge.push([o.x+o.w/2+o.y+o.d/2+.3,()=>{ F([[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.d],[o.x,o.y+o.d]],p.wahl?'rgba(255,214,87,.75)':'rgba(255,255,255,.42)'); c.globalAlpha=p.wahl?.92:.6; male(sprite(p.id,o,zeit,s,'geist'),o.x,o.y); c.globalAlpha=1; }]); }
     for(const [id,f] of Object.entries(LEUTE)) if(id!=='ich'){ const z=tuer(HEIM[id]); dinge.push([z[0]+z[1],()=>mensch({ ...f,x:z[0],y:z[1],steht:1 },1.15)]); }
     for(const p of leute) dinge.push([p.x+p.y+(p.quer?p.o:p.o),()=>mensch(p)]); dinge.push([ich.x+ich.y+.1,()=>mensch(ich,1.25)]);
-    for(const a of autos) dinge.push([a.x+.4+(a.r>0?11.7:11.3),()=>{ c.save(); c.translate(...pt(a.x,a.r>0?11.52:11.08)); H.maler(c,zeit).auto(0,0,0,a.col,a.art); c.restore(); }]);
+    for(const a of autos) dinge.push([a.x+.4+(a.r>0?11.7:11.3),()=>{ c.save(); c.translate(...pt(a.x,a.r>0?11.52:11.08)); H.maler(c,zeit).auto(0,0,0,a.col,a.art,a.r); c.restore(); }]);
     if(s.fund){ const [x,y]=FUND[s.fund.ort]; dinge.push([x+y,()=>fund(s.fund.id,x,y)]); }
     dinge.sort((a,b)=>a[0]-b[0]); for(const d of dinge) d[1]();
     if(rb){ const o=FEST[0]; c.save(); c.translate(...pt(o.x,o.y)); const m=H.maler(c,zeit); for(let i=0;i<=3;i++) m.l([[o.w*i/3,o.d+.42,0],[o.w*i/3,o.d+.42,1.3]],'#c98f4a',1.8); m.l([[0,o.d+.42,.65],[o.w,o.d+.42,.65]],'#dba85f',2.4); m.l([[0,o.d+.42,1.3],[o.w,o.d+.42,1.3]],'#dba85f',2.4); c.restore(); }
@@ -163,7 +169,9 @@ const Karte = (() => {
   const halte=(x,y)=>[Math.max(-640,Math.min(760,x)),Math.max(0,Math.min(620,y))];
   let grenze=620; // nach dem Blick auf ein Haus über einer offenen Karte darf die Kamera tiefer stehen
   function klammer() { zoom=Math.max(minZ(),Math.min(maxZ,zoom)); const y=ky; [kx,ky]=halte(kx,ky); if(y>620&&grenze>620) ky=grenze=Math.min(y,grenze); else grenze=620; }
-  function groesse() { const r=cv.getBoundingClientRect(); dpr=Math.min(2.5,window.devicePixelRatio||1); B=r.width; Hh=r.height; cv.width=Math.round(B*dpr); cv.height=Math.round(Hh*dpr); klammer(); }
+  let fein=2.5; // höchste Zeichenschärfe, sinkt auf langsamen Geräten
+  const groeber=()=>{ if(dpr<=1) return; fein=Math.max(1,dpr-.5); groesse(); };
+  function groesse() { const r=cv.getBoundingClientRect(); dpr=Math.min(fein,window.devicePixelRatio||1); B=r.width; Hh=r.height; cv.width=Math.round(B*dpr); cv.height=Math.round(Hh*dpr); klammer(); }
   // frei: wie viele Punkte rechts und unten von Karten verdeckt sind
   function zu(x,y,frei={},z) { const zz=z?Math.max(minZ(),Math.min(maxZ,z)):zoom, [a,b]=pt(x,y,.6), k=halte(a,b); zielK=[k[0]+(frei.rechts||0)/2/zz,k[1]+(frei.unten||0)/2/zz,z?zz:0]; grenze=Math.max(620,zielK[1]); if(ruhig){ [kx,ky]=zielK; zoom=zz; zielK=null; } }
   const zuOrt=(id,frei,z,wo)=>{ const o=FEST.find(f=>f.id===id)||ort(id,wo)||FEST[0]; zu(o.x+o.w/2,o.y+o.d/2,frei,z); };
@@ -188,5 +196,5 @@ const Karte = (() => {
   function schneide(q) { const W=q.width, T=q.height, p=q.getContext('2d').getImageData(0,0,W,T).data; let l=W,r=0,o=T,u=0; for(let y=0;y<T;y+=2) for(let i=0;i<W;i+=2) if(p[(y*W+i)*4+3]>20){ l=Math.min(l,i); r=Math.max(r,i); o=Math.min(o,y); u=Math.max(u,y); }
     const k=document.createElement('canvas'); k.width=r-l+4; k.height=u-o+4; k.getContext('2d').drawImage(q,2-l,2-o); return k.toDataURL('image/png'); }
   function kopf(id) { const q=3, k=document.createElement('canvas'); k.width=k.height=44*q; const alt=c; c=k.getContext('2d'); c.scale(q,q); c.fillStyle={wirtin:'#ffd98a',wehr:'#a9d4f0',sauer:'#dcc8ee',mia:'#ffd0e2',radtke:'#cfe3a8',ich:'#ffe3b8'}[id]; c.fillRect(0,0,44,44); c.translate(22,58); mensch({ ...LEUTE[id],x:0,y:0,steht:1 },2.1); c=alt; return k.toDataURL(); }
-  return { start, zeichne, zu, zuOrt, naeher, schirm, bild, kopf, ORTE, HEIM, FEST, FUND, ort, setzeTeil:t=>{ teil=t; }, setzeBau:l=>{ baueModus=l; }, neu:()=>{ leute=[]; autos=[]; ich=null; listeKey=''; }, groesse, werte:()=>({ zoom,kx,ky,B,Hh,leute:leute.length,autos:autos.length,bilder:cache.size }) };
+  return { verkehr:()=>autos.map(a=>({ x:+a.x.toFixed(1), r:a.r, art:a.art, tempo:+(a.tempo??1).toFixed(2) })), start, zeichne, zu, zuOrt, naeher, schirm, bild, kopf, ORTE, HEIM, FEST, FUND, ort, setzeTeil:t=>{ teil=t; }, setzeBau:l=>{ baueModus=l; }, neu:()=>{ leute=[]; autos=[]; ich=null; listeKey=''; }, groesse, groeber, werte:()=>({ dpr,zoom,kx,ky,B,Hh,leute:leute.length,autos:autos.length,bilder:cache.size }) };
 })();
