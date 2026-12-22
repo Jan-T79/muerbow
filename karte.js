@@ -20,7 +20,7 @@ const Karte = (() => {
   const GRAS={ Sommer:'#93c65f', Herbst:'#b3b45c', Winter:'#eaf0f3', 'Frühjahr':'#9fd267' };
 
   let cv,c,dpr=1,B=0,Hh=0,zoom=1,kx=0,ky=0,zielK=null,unten=0,tipp=()=>{},uhr=0,cache=new Map(),leute=[],autos=[],ich=null,muster={},stand=null,treffer=[],baueModus=false,liste=[],listeKey='';
-  const minZ=()=>Math.max(.5,Math.min(.75,B/900)), maxZ=2.2;
+  const minZ=()=>flur?.28:Math.max(.5,Math.min(.75,B/900)), maxZ=2.2;
 
   // --- Bilder der Gebäude ---
   function sprite(b,o,zeit,s,extra='') {
@@ -34,7 +34,7 @@ const Karte = (() => {
   let saat=7; const zuf=()=>(saat=(saat*16807)%2147483647)/2147483647;
   const SEE={ x:17.6,y:2.1,rx:4.9,ry:3 }, imSee=(x,y,r=0)=>((x-SEE.x)/(SEE.rx+r))**2+((y-SEE.y)/(SEE.ry+r))**2<1;
   const belegt=(()=>{ const alle=[...Object.values(ORTE),PLATZ2,...FEST,...NEU.map(n=>P(n[1],n[2],1.6,1.5)),P(-9.6,12.9,2.4,1.8),P(10.2,2.6,2.2,1.7),P(14.4,5.6,1.6,1.3)]; return (x,y)=>(y>10.5&&y<12.4)||(x>10.7&&x<12.4&&y>5)||imSee(x,y,.8)||alle.some(o=>x>o.x-.45&&x<o.x+o.w+.55&&y>o.y-.45&&y<o.y+o.d+.75); })();
-  const FELDER=[ [-9,16.6,8.4,5.6,'raps'],[-9,22.8,14,6,'korn'],[23.4,16,7.5,5,'korn'],[23.4,21.6,8,6,'acker'],[-13,1.5,8.6,5.5,'acker'],[27.5,1,8,6,'raps'],[16.5,24,6.2,5.6,'gemuese'] ], imFeld=(x,y)=>FELDER.some(f=>x>f[0]-.3&&x<f[0]+f[2]+.3&&y>f[1]-.3&&y<f[1]+f[3]+.3);
+  const LAND=Gemeinde.land, FELDER=[...LAND.map(l=>[l.x,l.y,l.w,l.d]),[-9,22.8,8.6,6]], imFeld=(x,y)=>FELDER.some(f=>x>f[0]-.3&&x<f[0]+f[2]+.3&&y>f[1]-.3&&y<f[1]+f[3]+.3);
   const BAEUME=[]; for(let i=0;i<1500&&BAEUME.length<300;i++){ const x=-17+zuf()*56, y=-14+zuf()*50, rand=x<-2||x>27||y<5||y>24; if(belegt(x,y)||imFeld(x,y)||(!rand&&zuf()>.3)) continue; if(BAEUME.some(b=>Math.hypot(b.x-x,b.y-y)<(rand?.75:1.15))) continue; BAEUME.push({ x,y,g:.75+zuf()*.5,art:(rand&&zuf()<.55)||zuf()<.12?1:[0,0,2,3][Math.floor(zuf()*4)] }); }
 
   // --- Gelände ---
@@ -51,7 +51,14 @@ const Karte = (() => {
   }
   function gelaende(s,zeit) {
     const [l,o]=welt(0,0),[r,u]=welt(B,Hh), schnee=zeit==='Winter'; c.fillStyle=grasMuster(zeit); c.fillRect(l,o,r-l,u-o);
-    for(const [x,y,w,d,art] of FELDER){ const col=schnee?'#dfe8ec':{ raps:zeit==='Frühjahr'?'#f6d93e':'#a9c25a', korn:zeit==='Sommer'?'#ecc65a':zeit==='Herbst'?'#cfae72':'#a8c95c', acker:'#b98d62', gemuese:'#a87f58' }[art]; R(x,y,w,d,col); const n=Math.round(d/.4); for(let i=1;i<n;i++) L([[x+.1,y+i*d/n],[x+w-.1,y+i*d/n]],art==='gemuese'&&!schnee?'#6fae4a':dunkel(col,.12),art==='gemuese'?4:1.6,art==='gemuese'?[3,5]:null); }
+    const feld=(x,y,w,d,art)=>{ const col=schnee?'#dfe8ec':{ raps:zeit==='Frühjahr'?'#f6d93e':'#a9c25a', korn:zeit==='Sommer'?'#ecc65a':zeit==='Herbst'?'#cfae72':'#a8c95c', acker:'#b98d62', gemuese:'#a87f58' }[art]; R(x,y,w,d,col); const n=Math.round(d/.4); for(let i=1;i<n;i++) L([[x+.1,y+i*d/n],[x+w-.1,y+i*d/n]],art==='gemuese'&&!schnee?'#6fae4a':dunkel(col,.12),art==='gemuese'?4:1.6,art==='gemuese'?[3,5]:null); };
+    feld(-9,22.8,8.6,6,'korn');
+    for(const l of LAND){ const g=s.land[l.id], im=s.pbau.some(b=>b.land===l.id)||s.bau.some(b=>b.art==='land'&&b.id===l.id), {x,y,w,d}=l;
+      if(g.bau&&g.bau!=='solarfeld'&&g.bau!=='golf'||im){ R(x,y,w,d,im?(schnee?'#e2d8cc':'#d3b283'):schnee?'#edf2f3':'#a2cf74'); if(!im&&g.bau!=='park'){ L([[x,y+d*.5],[x+w,y+d*.5]],schnee?'#cfd4da':'#d8c9a8',11); } }
+      else if(g.bau){ R(x,y,w,d,schnee?'#edf2f3':g.bau==='golf'?'#74bd58':'#9ccc6c'); }
+      else if(g.nutzung==='acker'&&l.frucht) feld(x,y,w,d,l.frucht);
+      else if(g.nutzung==='wiese') { R(x,y,w,d,schnee?'#f1f5f6':'#a6d673'); if(!schnee) for(let i=0;i<14;i++){ const [a,b]=pt(x+.2+(i*.83)%(w-.4),y+.2+(i*.57)%(d-.4)); c.fillStyle=['#fff','#ffe27a','#f08ac0'][i%3]; c.beginPath(); c.arc(a,b,1.9,0,7); c.fill(); } }
+      else { R(x,y,w,d,schnee?'#e6eaec':g.nutzung==='erholung'?'#98d06f':'#cdbb92'); for(const [a,b] of [[x,y],[x+w,y],[x+w,y+d],[x,y+d]]) L([[a,b,0],[a,b,.4]],'#e4553f',3); L([[x,y],[x+w,y],[x+w,y+d],[x,y+d],[x,y]],'#fff',1.6,[6,6]); } }
     // See
     E(SEE.x,SEE.y,SEE.rx+.35,SEE.ry+.35,schnee?'#dbe4e8':'#ecd9a2'); E(SEE.x,SEE.y,SEE.rx,SEE.ry,schnee?'#b9dcea':'#5bb4d8'); E(SEE.x-.1,SEE.y-.1,SEE.rx*.8,SEE.ry*.78,schnee?'#cbe6f0':'#4aa5d0');
     if(!schnee) for(let i=0;i<9;i++){ const x=SEE.x-3+((i*1.7)%6), y=SEE.y-1.7+((i*.83)%3.3), t=Math.sin(uhr*.9+i*1.9); if(!imSee(x,y,-.7)) continue; const [a,b]=pt(x,y); c.strokeStyle=`rgba(255,255,255,${.28+.25*t})`; c.lineWidth=1.8; c.beginPath(); c.moveTo(a-9-t*2,b); c.quadraticCurveTo(a-4,b-3,a,b); c.quadraticCurveTo(a+4,b+3,a+9+t*2,b); c.stroke(); }
@@ -64,19 +71,43 @@ const Karte = (() => {
     if(neu){ for(const [a,b] of [[-60,10.9],[12.1,80]]) L([[a,11.5],[b,11.5]],'#fff',1.8,[11,11]); L([[11.5,12.1],[11.5,60]],'#fff',1.8,[11,11]); for(let i=0;i<4;i++) R(10.35,11.1+i*.22,.4,.12,'#fff'); }
     else for(const [x,y,g] of [[9,11.4,1.2],[13.9,11.6,1.5],[17.3,11.4,1],[5.2,11.6,1.3],[20.4,11.55,1.4],[11.45,14.6,1.2],[11.55,18.4,1.4],[1.2,11.4,1],[24,11.5,1.1]]){ const [a,b]=pt(x,y); c.fillStyle='#a5845a'; c.beginPath(); c.ellipse(a,b,13*g,6*g,0,0,7); c.fill(); c.fillStyle=schnee?'#bcd8e6':'#8fc0d6'; c.beginPath(); c.ellipse(a,b+.8,9.5*g,3.8*g,0,0,7); c.fill(); }
     if(s.gebaut.rad){ const b=s.gebaut.rad==='baeckerei', [x,w]=b?[-60,73.9]:[15.5,65]; R(x,10.5,w,.36,schnee?'#e2b7ab':'#d9785f'); L([[x,10.68],[x+w,10.68]],'#fff',1.4,[6,8]); }
+    if(flur) maleFlur(s);
     // Kirchhof
     if(!schnee) for(const [x,y] of [[9.4,7],[9.4,7.7],[9.4,8.4]]){ R(x,y,.35,.4,'#7fb554'); }
   }
+  // --- Flurplan: wem gehört was, wofür ist es da ---
+  let flur=null;
+  const FARBE={ besitz:{ gemeinde:'#3f7fd8', radtke:'#4f9a3f', kirche:'#9a62c4', privat:'#f0a030', du:'#dc4a38' }, nutzung:{ acker:'#d39a45', wiese:'#86d05a', erholung:'#2fae8c', gewerbe:'#7a88a6', wohnen:'#ef7f72' } };
+  function maleFlur(s) {
+    const f=FARBE[flur], fl=(o,col,dick)=>{ const p=[[o.x-.12,o.y-.12],[o.x+o.w+.12,o.y-.12],[o.x+o.w+.12,o.y+o.d+.4],[o.x-.12,o.y+o.d+.4]]; c.globalAlpha=.72; F(p,col); c.globalAlpha=1; L([...p,p[0]],dick?'#ffffff':'#ffffffcc',dick?2.6:1.4); };
+    if(flur==='besitz') { c.globalAlpha=.4; R(-60,10.93,140,1.14,f.gemeinde); R(10.93,5.6,1.14,60,f.gemeinde); E(SEE.x,SEE.y,SEE.rx,SEE.ry,f.gemeinde); c.globalAlpha=1; }
+    for(const o of FEST){ const ge=(o.id==='h1'&&s.geb.wohnA)||(o.id==='h3'&&s.geb.wohnB)||o.id==='gemeinde'; fl(o,flur==='besitz'?f[ge?'gemeinde':o.id==='baeckerei'?'du':o.id==='kirche'?'kirche':['hof','horst'].includes(o.id)?'radtke':'privat']:f[['baeckerei','gasthaus','hof'].includes(o.id)?'gewerbe':['kirche','gemeinde'].includes(o.id)?'erholung':'wohnen']); }
+    for(const n of NEU) if(s.e>=n[0]) fl(P(n[1],n[2],1.6,1.5),f[flur==='besitz'?'privat':'wohnen']);
+    for(const id of new Set([...Object.keys(s.gebaut),'wache','cowork'])) if(!['strasse','rad','laternen','solar','flutlicht'].includes(id)) fl(ort(id,s.gebaut[id]),f[flur==='besitz'?'gemeinde':['gewerbe','cowork','gruender','waerme','hofladen','markt'].includes(id)?'gewerbe':'erholung']);
+    fl(P(-9,22.8,8.6,5.6),f[flur==='besitz'?'radtke':'acker']); for(const l of LAND) fl({ ...l,d:l.d-.28 },f[s.land[l.id][flur==='besitz'?'von':'nutzung']],1);
+  }
+  // Gebäude auf einem Grundstück: Liste aus Bild und Lage
+  function bauten(l,bau,a) {
+    const o=(b,x,y,w,d,mehr)=>({ ...P(l.x+x,l.y+y,w,d,b),...mehr }), mitte=(b,w,d,mehr)=>[o(b,(l.w-w)/2,Math.max(.15,(l.d-d)/2-.2),w,d,mehr)];
+    if(bau==='haeuser'){ const r=[],n=Math.max(2,Math.floor(l.w/2.4)),z=Math.max(1,Math.floor(l.d/2.3)); for(let q=0;q<z;q++) for(let i=0;i<n;i++) r.push(o('h'+((i*2+q*3+l.id.length)%12),.35+i*(l.w-.5)/n,.2+q*(l.d/z),1.6,1.5)); return r; }
+    if(bau==='ferien'){ const r=[],n=Math.max(2,Math.floor(l.w/1.85)),z=Math.max(1,Math.floor(l.d/1.6)); for(let q=0;q<z;q++) for(let i=0;i<n;i++) r.push(o('ferien',.2+i*(l.w-.2)/n,.1+q*(l.d/z),1.25,1.05,{ nr:q*n+i })); return r; }
+    if(bau==='solarfeld'){ const r=[],n=Math.floor(l.d/.95); for(let q=0;q<n;q++) r.push(o('solarfeld',.3,.35+q*.95,l.w-.5,.45)); r.push(o('schaf',l.w*.3,l.d*.42,.1,.1),o('schaf',l.w*.62,l.d*.6,.1,.1),o('schaf',l.w*.8,l.d*.23,.1,.1)); return r; }
+    if(bau==='stall') return [o('stall',.4,.3,3.8,1.5),o('stall',1.2,l.d-2.4,3.8,1.5)]; if(bau==='golf') return [o('golf',.6,.4,6.2,4.6)]; if(bau==='park') return [o('park',.15,.15,l.w-.3,l.d-.3)];
+    if(bau==='mietshaus'||bau==='gemeindehaus'||bau==='luxus') return l.w>6?[o(bau,.5,.5,2.8,1.8),o(bau,l.w-3.4,l.d-2.4,2.8,1.8)]:mitte(bau,2.8,1.8);
+    if(bau==='heim') return mitte('heim',3.2,1.9); return mitte('halle',3.8,2.2,{ text:a?.schild||'Gewerbe',farbe:a?.farbe });
+  }
+  const antragVon=id=>Gemeinde.antraege.find(a=>a.id===id);
   function schatten(o,h) { const k=h*.42; F([[o.x,o.y+o.d],[o.x+o.w,o.y+o.d],[o.x+o.w+k,o.y+o.d-k],[o.x+o.w+k,o.y-k],[o.x+k,o.y-k],[o.x,o.y]],'rgba(38,40,80,.17)'); }
 
   // --- Was gerade auf der Karte steht ---
   function sammle(s) {
-    const key=[Object.entries(s.gebaut).join(),Object.keys(s.ausbau),s.bau.map(b=>b.id+b.back),NEU.filter(n=>s.e>=n[0]).length,s.flags.billi,s.flags.hotel].join('|'); if(key===listeKey) return liste; listeKey=key;
+    const key=[Object.entries(s.gebaut).join(),Object.keys(s.ausbau),s.bau.map(b=>b.id+b.back+b.art),NEU.filter(n=>s.e>=n[0]).length,Object.values(s.land).map(l=>l.bau+l.antrag),s.pbau.length,s.flags.billi,s.flags.hotel].join('|'); if(key===listeKey) return liste; listeKey=key;
     const l=[], da=(id,b,o,extra)=>l.push({ ...o,b,id,extra:extra||'' });
     for(const o of FEST) da(o.id,o.b,o,o.id==='baeckerei'?Object.keys(s.ausbau).sort().join():o.id==='gemeinde'?(s.gebaut.solar?'solar':''):'');
     for(const n of NEU) if(s.e>=n[0]) da('neu','h'+(n[0]%12),P(n[1],n[2],1.6,1.5));
     if(!s.gebaut.wache) da('schuppen','schuppen',ORTE.wache); if(!s.gebaut.cowork) da('speicher','speicher',ORTE.cowork);
     if(s.flags.billi) da('billi','billi',P(-9.6,12.9,2.4,1.8)); if(s.flags.hotel) da('hotel','hotel',P(10.2,2.6,2.2,1.7)); if(s.ausbau.filiale) da('filiale','filiale',P(14.4,5.6,1.6,1.3));
+    for(const x of LAND){ const g=s.land[x.id]; if(g.bau) for(const o of bauten(x,g.bau,antragVon(g.antrag))) da('land:'+x.id,o.b,o,(o.text||'')+(o.nr??'')); else if(x.ruine&&!s.pbau.some(b=>b.land===x.id)&&!s.bau.some(b=>b.art==='land'&&b.id===x.id)) da('land:'+x.id,'ruine',P(x.x+.8,x.y+.4,2.9,1.4)); }
     for(const id in s.gebaut) if(D[id]) da(id,id,ort(id,s.gebaut[id]));
     for(const o of l) o.tief=o.x+o.w/2+o.y+o.d/2+(o.id==='flutlicht'?.6:o.id==='camping'||o.id==='steg'||o.id==='platz'?-.9:0);
     if(s.gebaut.laternen) for(const [x,y] of [[-2,10.8],[1.6,12.3],[4.3,12.3],[6.6,10.8],[10.7,12.4],[14.9,12.35],[17.3,10.35],[21.2,12.3],[25,10.8],[10.6,16.7],[12.4,20.2],[10.7,23]]) l.push({ x,y,w:.1,d:.1,b:'laterne',id:'laterne',tief:x+y+.1,deko:1 });
@@ -114,15 +145,18 @@ const Karte = (() => {
     const mensch=[...leute,ich].some(p=>p&&Math.abs(p.y+(p.quer?0:p.o||0)-y)<.34&&nah(p.x+(p.quer?p.o||0:0),1)), stau=autos.some(b=>b!==a&&b.r===a.r&&((b.x-a.x)*a.r>0||(b.x===a.x&&autos.indexOf(b)<autos.indexOf(a)))&&((a.r>0?b.x:b.x+(b.art==='bus'?1.35:b.art==='wagen'?1.1:.92))-vorn)*a.r<.6);
     a.halt=mensch?(a.halt||0)+t:0; const soll=stau?0:mensch?(a.halt>4?.25:0):1; a.tempo=(a.tempo??1)+(soll-(a.tempo??1))*Math.min(1,t*6);
   }
+  // Wo steht ein Gebäude der Gemeinde?
+  function gebOrt(s,id) { const n=Gemeinde.gebaeude[id]?.ort; return n==='schuppen'?ORTE.wache:n==='speicher'?ORTE.cowork:n?FEST.find(f=>f.id===n):ort(id,s.gebaut[id]); }
+  function geruest(o,zeit) { c.save(); c.translate(...pt(o.x,o.y)); const m=H.maler(c,zeit); for(let i=0;i<=3;i++) m.l([[o.w*i/3,o.d+.2,0],[o.w*i/3,o.d+.2,1.2]],'#c98f4a',1.8); for(const z of [.6,1.2]) m.l([[0,o.d+.2,z],[o.w,o.d+.2,z]],'#dba85f',2.4); c.restore(); mensch({ x:o.x+o.w*.3,y:o.y+o.d+.45,steht:1,kleid:'#f08a30',haar:'#5a3a2a',hut:'#ffd257',links:Math.sin(uhr*1.2)>0 }); }
   const ausschnitt=o=>{ const [a,b]=schirm(o.x+o.w/2,o.y+o.d/2); return a>-260*zoom&&a<B+260*zoom&&b>-140*zoom&&b<Hh+260*zoom; };
   function male(x,X,Y,ab=0) { const [a,b]=pt(X,Y); if(!ab) c.drawImage(x.k,a-x.li,b-x.ob,x.b,x.h); else { const q=x.k.height/x.h, y0=x.h*ab; c.drawImage(x.k,0,y0*q,x.k.width,x.k.height-y0*q,a-x.li,b-x.ob+y0,x.b,x.h-y0); } }
   function baustelle(o,anteil,b,zeit,s) {
     F([[o.x-.15,o.y-.15],[o.x+o.w+.15,o.y-.15],[o.x+o.w+.15,o.y+o.d+.15],[o.x-.15,o.y+o.d+.15]],zeit==='Winter'?'#d8c9b8':'#c69c6d'); const m=H.maler(c,zeit); c.save(); c.translate(...pt(o.x,o.y));
-    if(b){ c.restore(); const x=sprite(b,o,zeit,s,'bau'); male(x,o.x,o.y,Math.max(0,.86-anteil*.86)); c.save(); c.translate(...pt(o.x,o.y)); }
+    if(b){ c.restore(); const x=sprite(b,o,zeit,s,'bau'+(o.text||'')+(o.nr??'')); male(x,o.x,o.y,Math.max(0,.86-anteil*.86)); c.save(); c.translate(...pt(o.x,o.y)); }
     const h=(D[b]?.h||1.5)*.72; if(!D[b]?.flach) { for(let i=0;i<=3;i++) m.l([[o.w*i/3,o.d+.12,0],[o.w*i/3,o.d+.12,h]],'#c98f4a',1.8); for(let k=1;k<=2;k++) m.l([[0,o.d+.12,h*k/2],[o.w,o.d+.12,h*k/2]],'#dba85f',2.4); }
     for(let i=0;i<4;i++) m.vorn(o.d+.3,o.w*i/4,.1,o.w/4,.14,i%2?'#fff':'#e4553f'); for(let i=0;i<4;i++) m.seite(o.w+.3,o.d*i/4,.1,o.d/4,.14,i%2?'#eee':'#c84634');
     c.restore();
-    for(const [dx,dy,t] of [[o.w*.25,o.d+.5,0],[o.w+.45,o.d*.5,2]]) mensch({ x:o.x+dx,y:o.y+dy,steht:1,kleid:'#f08a30',haar:'#5a3a2a',hut:'#ffd257',links:Math.sin(uhr*1.2+t)>0 });
+    if(!o.viele||o.nr===undefined&&!/^h\d/.test(b)) for(const [dx,dy,t] of [[o.w*.25,o.d+.5,0],[o.w+.45,o.d*.5,2]]) mensch({ x:o.x+dx,y:o.y+dy,steht:1,kleid:'#f08a30',haar:'#5a3a2a',hut:'#ffd257',links:Math.sin(uhr*1.2+t)>0 });
   }
 
   // --- Hauptbild ---
@@ -133,10 +167,11 @@ const Karte = (() => {
     if(s.ich){ if(!ich||ich.was!==s.ich.was+s.ich.von){ const z=ichZiel(s); ich={ ...LEUTE.ich, x:ich?.x??13.8, y:ich?.y??10.5, v:1.9, o:.58, was:s.ich.was+s.ich.von }; ich.ziel=route([ich.x,ich.y],z); } } else if(!ich) ich={ ...LEUTE.ich,x:13.8,y:10.5,ziel:[],v:1.9,o:.58,was:'' }; else if(ich.was){ ich.ziel=route([ich.x,ich.y],[13.8,10.5]); ich.was=''; }
     if(ich.ziel.length){ ich.steht=0; if(t) geh(ich,t*1.4); } else ich.steht=1;
     c.setTransform(dpr*zoom,0,0,dpr*zoom,dpr*(B/2-kx*zoom),dpr*(Hh/2-ky*zoom)); gelaende(s,zeit);
-    const l=sammle(s).filter(ausschnitt), bz=s.bau.filter(b=>!b.back).map(b=>({ ...ort(b.id,b.ort),id:b.id,bau:b })), rb=s.bau.find(b=>b.back);
+    const l=sammle(s).filter(ausschnitt), bz=[...s.bau.filter(b=>!b.back&&!b.art).map(b=>({ ...ort(b.id,b.ort),id:b.id,bau:b })),...[...s.pbau.map(b=>[b.land,b]),...s.bau.filter(b=>b.art==='land').map(b=>[b.id,b])].flatMap(([id,b])=>bauten(LAND.find(l=>l.id===id),b.bau,antragVon(b.id)).filter(o=>o.b!=='schaf').map(o=>({ ...o,id:o.b,bau:b,viele:1 })))], rb=s.bau.find(b=>b.back);
     const amBau=new Set(bz.map(b=>b.id)); for(const o of l) if(!D[o.b].flach&&!o.deko) schatten(o,(D[o.b].h||2)*.55);
-    const dinge=[]; for(const o of l) if(!((amBau.has('wache')&&o.id==='schuppen')||(amBau.has('cowork')&&o.id==='speicher'))) dinge.push([o.tief,()=>male(sprite(o.b,o,zeit,s,o.extra),o.x,o.y)]);
-    for(const o of bz){ const q=(s.tag-o.bau.von+(laeuft?teil:0))/(o.bau.bis-o.bau.von); dinge.push([o.x+o.w/2+o.y+o.d/2+(o.id==='flutlicht'?.6:0),()=>baustelle(o,Math.min(1,q),D[o.id]?o.id:null,zeit,s)]); }
+    const dinge=[]; for(const o of l) if(!((amBau.has('wache')&&o.id==='schuppen')||(amBau.has('cowork')&&o.id==='speicher'))) dinge.push([o.tief,()=>{ if(flur) c.globalAlpha=.6; male(sprite(o.b,o,zeit,s,o.extra),o.x,o.y); c.globalAlpha=1; }]);
+    for(const o of bz){ const q=(s.tag-o.bau.von+(laeuft?teil:0))/(o.bau.bis-o.bau.von); dinge.push([o.x+o.w/2+o.y+o.d/2+(o.id==='flutlicht'?.6:0),()=>baustelle(o,Math.min(1,q),D[o.id]?o.id:null,zeit,s)]);
+       }
     for(const b of BAEUME) if(ausschnitt({x:b.x,y:b.y,w:0,d:0})) dinge.push([b.x+b.y,()=>{ const [a,q]=pt(b.x,b.y), x=BAUMBILD(b.art,zeit), g=b.g, w=Math.sin(uhr*.8+b.x)*.012; c.save(); c.translate(a,q); c.fillStyle='rgba(38,40,80,.16)'; c.beginPath(); c.ellipse(10*g,-1,17*g,7*g,0,0,7); c.fill(); c.transform(g,0,w,g,0,0); c.drawImage(x.k,-x.li,-x.ob,x.b,x.h); c.restore(); }]);
     if(baueModus) for(const p of baueModus){ const o=ort(p.id,p.wo); if(p.zu||!D[p.id]) continue; dinge.push([o.x+o.w/2+o.y+o.d/2+.3,()=>{ F([[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.d],[o.x,o.y+o.d]],p.wahl?'rgba(255,214,87,.75)':'rgba(255,255,255,.42)'); c.globalAlpha=p.wahl?.92:.6; male(sprite(p.id,o,zeit,s,'geist'),o.x,o.y); c.globalAlpha=1; }]); }
     for(const [id,f] of Object.entries(LEUTE)) if(id!=='ich'){ const z=tuer(HEIM[id]); dinge.push([z[0]+z[1],()=>mensch({ ...f,x:z[0],y:z[1],steht:1 },1.15)]); }
@@ -144,6 +179,7 @@ const Karte = (() => {
     for(const a of autos) dinge.push([a.x+.4+(a.r>0?11.7:11.3),()=>{ c.save(); c.translate(...pt(a.x,a.r>0?11.52:11.08)); H.maler(c,zeit).auto(0,0,0,a.col,a.art,a.r); c.restore(); }]);
     if(s.fund){ const [x,y]=FUND[s.fund.ort]; dinge.push([x+y,()=>fund(s.fund.id,x,y)]); }
     dinge.sort((a,b)=>a[0]-b[0]); for(const d of dinge) d[1]();
+    for(const b of s.bau.filter(b=>b.art==='sanieren')){ const o=gebOrt(s,b.id); if(o) geruest(o,zeit); }
     if(rb){ const o=FEST[0]; c.save(); c.translate(...pt(o.x,o.y)); const m=H.maler(c,zeit); for(let i=0;i<=3;i++) m.l([[o.w*i/3,o.d+.42,0],[o.w*i/3,o.d+.42,1.3]],'#c98f4a',1.8); m.l([[0,o.d+.42,.65],[o.w,o.d+.42,.65]],'#dba85f',2.4); m.l([[0,o.d+.42,1.3],[o.w,o.d+.42,1.3]],'#dba85f',2.4); c.restore(); }
     // Rauch, Windrad, Schnee
     const rauch=(x,y,z,g=1)=>{ for(let i=0;i<4;i++){ const t2=(uhr*.28+i/4)%1,[a,b]=pt(x,y,z+t2*1.5); c.fillStyle=`rgba(255,255,255,${.5*(1-t2)})`; c.beginPath(); c.arc(a+t2*13,b,(3+t2*7)*g,0,7); c.fill(); } };
@@ -166,14 +202,14 @@ const Karte = (() => {
 
   // --- Kamera ---
   const welt=(x,y)=>[(x-B/2)/zoom+kx,(y-Hh/2)/zoom+ky], schirm=(x,y,z=0)=>{ const [a,b]=pt(x,y,z); return [(a-kx)*zoom+B/2,(b-ky)*zoom+Hh/2]; };
-  const halte=(x,y)=>[Math.max(-640,Math.min(760,x)),Math.max(0,Math.min(620,y))];
-  let grenze=620; // nach dem Blick auf ein Haus über einer offenen Karte darf die Kamera tiefer stehen
-  function klammer() { zoom=Math.max(minZ(),Math.min(maxZ,zoom)); const y=ky; [kx,ky]=halte(kx,ky); if(y>620&&grenze>620) ky=grenze=Math.min(y,grenze); else grenze=620; }
+  const halte=(x,y)=>[Math.max(-640,Math.min(960,x)),Math.max(0,Math.min(760,y))];
+  let grenze=760; // nach dem Blick auf ein Haus über einer offenen Karte darf die Kamera tiefer stehen
+  function klammer() { zoom=Math.max(minZ(),Math.min(maxZ,zoom)); const y=ky; [kx,ky]=halte(kx,ky); if(y>760&&grenze>760) ky=grenze=Math.min(y,grenze); else grenze=760; }
   let fein=2.5; // höchste Zeichenschärfe, sinkt auf langsamen Geräten
   const groeber=()=>{ if(dpr<=1) return; fein=Math.max(1,dpr-.5); groesse(); };
   function groesse() { const r=cv.getBoundingClientRect(); dpr=Math.min(fein,window.devicePixelRatio||1); B=r.width; Hh=r.height; cv.width=Math.round(B*dpr); cv.height=Math.round(Hh*dpr); klammer(); }
   // frei: wie viele Punkte rechts und unten von Karten verdeckt sind
-  function zu(x,y,frei={},z) { const zz=z?Math.max(minZ(),Math.min(maxZ,z)):zoom, [a,b]=pt(x,y,.6), k=halte(a,b); zielK=[k[0]+(frei.rechts||0)/2/zz,k[1]+(frei.unten||0)/2/zz,z?zz:0]; grenze=Math.max(620,zielK[1]); if(ruhig){ [kx,ky]=zielK; zoom=zz; zielK=null; } }
+  function zu(x,y,frei={},z) { const zz=z?Math.max(minZ(),Math.min(maxZ,z)):zoom, [a,b]=pt(x,y,.6), k=halte(a,b); zielK=[k[0]+(frei.rechts||0)/2/zz,k[1]+(frei.unten||0)/2/zz,z?zz:0]; grenze=Math.max(760,zielK[1]); if(ruhig){ [kx,ky]=zielK; zoom=zz; zielK=null; } }
   const zuOrt=(id,frei,z,wo)=>{ const o=FEST.find(f=>f.id===id)||ort(id,wo)||FEST[0]; zu(o.x+o.w/2,o.y+o.d/2,frei,z); };
   function anfassen() {
     const f=new Map(); let bewegt=0, ab=null;
@@ -187,14 +223,17 @@ const Karte = (() => {
     if(!stand) return null; if(stand.fund){ const [a,b]=schirm(...FUND[stand.fund.ort]); if(Math.hypot(a-x,b-10-y)<30) return { art:'fund' }; }
     const drin=(o,h)=>{ const [l]=schirm(o.x,o.y+o.d),[r]=schirm(o.x+o.w,o.y),[,u]=schirm(o.x+o.w,o.y+o.d),[,ob]=schirm(o.x,o.y,h); return x>l-4&&x<r+4&&y>ob&&y<u+6; };
     if(baueModus) for(const p of [...baueModus].reverse()){ const o=ort(p.id,p.wo); if(drin(o,D[p.id]?D[p.id].h*.7:.6)) return { art:'plan',id:p.id }; }
-    const b=stand.bau.find(b=>!b.back&&drin(ort(b.id,b.ort),1)); if(b) return { art:'baustelle',id:b.id };
-    const l=sammle(stand).filter(o=>!o.deko&&drin(o,D[o.b].flach?.3:D[o.b].h*.75)).sort((a,b)=>b.tief-a.tief); return l[0]?{ art:'haus',id:l[0].id }:null;
+    const b=stand.bau.find(b=>!b.back&&!b.art&&drin(ort(b.id,b.ort),1)); if(b) return { art:'baustelle',id:b.id };
+    const l=sammle(stand).filter(o=>!o.deko&&drin(o,D[o.b].flach?.3:D[o.b].h*.75)).sort((a,b)=>b.tief-a.tief); if(l[0]&&!flur&&!l[0].id.startsWith('land:')) return { art:'haus',id:l[0].id };
+    const [a,q]=welt(x,y), wx=(a/HX+q/HY)/2, wy=(q/HY-a/HX)/2, g=LAND.find(g=>wx>g.x&&wx<g.x+g.w&&wy>g.y&&wy<g.y+g.d); return g?{ art:'land',id:g.id }:l[0]?.id.startsWith('land:')?{ art:'land',id:l[0].id.slice(5) }:null;
   }
   function start(el,beiTipp) { cv=el; c=cv.getContext('2d',{alpha:false}); tipp=beiTipp; groesse(); zoom=B<600?1:1.25; [kx,ky]=pt(12.8,10.6); addEventListener('resize',groesse); anfassen(); }
   // kleines Bild eines Gebäudes für Karten in der Oberfläche
   function bild(id,s,zeit,wo) { const o=FEST.find(f=>f.id===id)||ort(id,wo); if(!o) return ''; const b=id==='solar'?'gemeinde':D[id]?id:'laterne', x=sprite(b,o,zeit,id==='solar'?{ gebaut:{solar:1},ausbau:{} }:s,'mini'+(id==='baeckerei'?Object.keys(s.ausbau).join():'')); return x.url??=schneide(x.k); }
   function schneide(q) { const W=q.width, T=q.height, p=q.getContext('2d').getImageData(0,0,W,T).data; let l=W,r=0,o=T,u=0; for(let y=0;y<T;y+=2) for(let i=0;i<W;i+=2) if(p[(y*W+i)*4+3]>20){ l=Math.min(l,i); r=Math.max(r,i); o=Math.min(o,y); u=Math.max(u,y); }
     const k=document.createElement('canvas'); k.width=r-l+4; k.height=u-o+4; k.getContext('2d').drawImage(q,2-l,2-o); return k.toDataURL('image/png'); }
+  function bildBau(bau,a,zeit) { const o=bauten({ x:0,y:0,w:4,d:3,id:'bild' },bau,a)[0]; return sprite(o.b,o,zeit,{ gebaut:{},ausbau:{} },'mini'+(o.text||'')).url??=schneide(sprite(o.b,o,zeit,null,'mini'+(o.text||'')).k); }
+  function bildHaus(b,s,zeit) { if(!D[b]) return ''; const o=FEST.find(f=>f.id===b)||P(0,0,1.6,1.5,b); return sprite(b,o,zeit,s,'mini').url??=schneide(sprite(b,o,zeit,s,'mini').k); }
   function kopf(id) { const q=3, k=document.createElement('canvas'); k.width=k.height=44*q; const alt=c; c=k.getContext('2d'); c.scale(q,q); c.fillStyle={wirtin:'#ffd98a',wehr:'#a9d4f0',sauer:'#dcc8ee',mia:'#ffd0e2',radtke:'#cfe3a8',ich:'#ffe3b8'}[id]; c.fillRect(0,0,44,44); c.translate(22,58); mensch({ ...LEUTE[id],x:0,y:0,steht:1 },2.1); c=alt; return k.toDataURL(); }
-  return { verkehr:()=>autos.map(a=>({ x:+a.x.toFixed(1), r:a.r, art:a.art, tempo:+(a.tempo??1).toFixed(2) })), start, zeichne, zu, zuOrt, naeher, schirm, bild, kopf, ORTE, HEIM, FEST, FUND, ort, setzeTeil:t=>{ teil=t; }, setzeBau:l=>{ baueModus=l; }, neu:()=>{ leute=[]; autos=[]; ich=null; listeKey=''; }, groesse, groeber, werte:()=>({ dpr,zoom,kx,ky,B,Hh,leute:leute.length,autos:autos.length,bilder:cache.size }) };
+  return { verkehr:()=>autos.map(a=>({ x:+a.x.toFixed(1), r:a.r, art:a.art, tempo:+(a.tempo??1).toFixed(2) })), start, zeichne, zu, zuOrt, naeher, schirm, bild, kopf, ORTE, HEIM, FEST, FUND, ort, setzeTeil:t=>{ teil=t; }, setzeBau:l=>{ baueModus=l; }, setzeFlur:x=>{ flur=x; }, FARBE, bildBau, bildHaus, gibt:b=>!!D[b], gebOrt:id=>gebOrt(stand,id), zuLand:(id,frei,z)=>{ const l=LAND.find(l=>l.id===id); zu(l.x+l.w/2,l.y+l.d/2,frei,z); }, neu:()=>{ leute=[]; autos=[]; ich=null; listeKey=''; }, groesse, groeber, werte:()=>({ dpr,zoom,kx,ky,B,Hh,leute:leute.length,autos:autos.length,bilder:cache.size }) };
 })();

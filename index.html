@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Der Bäcker von Mürbow</title>
-<meta name="claude:search" content="Ein Dorf-Aufbauspiel auf Deutsch: Man ist Bürgermeister im erfundenen Brandenburger Dorf Mürbow und betreibt zugleich die Dorfbäckerei. Die Zeit läuft von allein, das Dorf wächst auf einer Karte schräg von oben, mit Leuten, Autos und Jahreszeiten. Man tippt auf Sprechblasen, trifft Entscheidungen, schickt Bautrupps los, baut 30 Projekte im Dorf und 16 Ausbauten der Bäckerei, beantragt EU-Fördergeld und stellt sich nach drei Jahren der Wiederwahl. Wirtschaftssimulation, Aufbauspiel, Bürgermeisterspiel für Familien.">
+<meta name="claude:search" content="Ein Dorf-Aufbauspiel auf Deutsch: Man ist Bürgermeister im erfundenen Brandenburger Dorf Mürbow und betreibt zugleich die Dorfbäckerei. Die Zeit läuft von allein, das Dorf wächst auf einer Karte schräg von oben, mit Leuten, Autos und Jahreszeiten. Man tippt auf Sprechblasen, trifft Entscheidungen, schickt Bautrupps los, baut 30 Projekte im Dorf und 16 Ausbauten der Bäckerei, prüft Bauanträge von Firmen, kauft und verkauft Grundstücke im Flurplan, führt Gemeinderat und Haushalt, beantragt EU-Fördergeld und stellt sich nach drei Jahren der Wiederwahl. Wirtschaftssimulation, Aufbauspiel, Bürgermeisterspiel für Familien.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="symbol-192.png"><link rel="apple-touch-icon" href="symbol-180.png">
@@ -61,6 +61,14 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 .werte{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;margin:14px 0}.werte .balken{margin:0}.werte span:nth-child(odd){display:flex;align-items:center;gap:6px;font-weight:600}
 .trenner{margin:22px 0 0;padding-top:16px;border-top:2px solid var(--linie)}
 .gross{font-size:52px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#flurleiste{pointer-events:auto;width:100%;max-width:520px;background:var(--karte);border-radius:20px;box-shadow:var(--schatten);padding:12px 14px;display:grid;gap:10px}#flurleiste .reihe{margin:0;flex-wrap:nowrap}#flurleiste .reihe>*{flex:1 1 0;padding:8px 6px}
+.legende{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:15px;font-weight:600}.legende i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.amt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.amt button{border:0;border-radius:14px;background:var(--weizen);min-height:64px;padding:8px 14px;text-align:left;font-weight:700;line-height:1.2}.amt small{display:block;font-weight:400;font-size:15px;color:var(--leise)}
+.rat{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:12px;text-align:center;font-size:14px;font-weight:600;line-height:1.2}.rat img{display:block;width:46px;height:46px;border-radius:50%;margin:0 auto 4px;border:4px solid var(--linie)}.rat .ja img{border-color:#4a9b52}.rat .nein img{border-color:#d8452f}.rat .ja span{color:var(--gut)}.rat .nein span{color:var(--schlecht)}
+.konto{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}.konto td{padding:5px 0;border-bottom:1px solid var(--linie)}.konto td:last-child{text-align:right;white-space:nowrap;padding-left:10px}.konto .summe td{font-weight:700;border:0}
+#flurleiste [aria-pressed=true]{background:var(--knopf);color:#fff}#flurleiste .haupt{background:var(--rot)}
+.preis.feld{min-height:34px;padding:2px 10px;font-size:14px}
+.ruf.antrag img{object-fit:cover;background:#d9ecb8}
 #installieren{padding:12px 18px;border-top:2px solid var(--linie);display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:16px}#installieren p{flex:1 1 200px}#installieren button{border:0;border-radius:12px;background:var(--weizen);min-height:46px;padding:6px 16px;font-weight:600}#blatt:not([data-art=rathaus]):not([data-art=intro]) #installieren{display:none}
 @media (min-width:760px){#oben{padding:calc(14px + var(--o)) 14px 0;flex-wrap:nowrap}#stand{flex:0 1 auto;gap:2px 28px;padding:9px 20px}#stand b{font-size:19px}#meldungen{top:86px}#blatt{left:auto;right:14px;bottom:14px;top:86px;width:410px;max-height:none;height:fit-content;max-height:calc(100% - 100px);border-radius:22px}#unten{padding-bottom:14px}.mitblatt #unten,.mitblatt #meldungen{right:424px}}
 @media (max-height:480px){#dock button{min-height:48px}#dock svg{display:none}#blatt{max-height:86%}}
@@ -69,13 +77,13 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 <div id="blasen"></div>
 <header id="oben"><h1 hidden>Der Bäcker von Mürbow</h1><div id="stand" class="tafel"></div><div id="zeit" class="tafel"><span></span><button data-a="tempo" data-x="0" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button><button data-a="tempo" data-x="1" aria-label="Normal"><svg viewBox="0 0 20 20"><path d="M5 2l12 8-12 8z"/></svg></button><button data-a="tempo" data-x="2" aria-label="Schnell"><svg viewBox="0 0 20 20"><path d="M1 3l9 7-9 7zM10 3l9 7-9 7z"/></svg></button></div></header>
 <div id="meldungen" role="status" aria-live="polite"></div>
-<div id="unten"><div id="ich" hidden></div><nav id="dock" aria-label="Menü"></nav><div id="bauleiste" hidden></div></div>
+<div id="unten"><div id="ich" hidden></div><nav id="dock" aria-label="Menü"></nav><div id="bauleiste" hidden></div><div id="flurleiste" hidden></div></div>
 <section id="blatt" hidden aria-label="Karte"><div id="rolle" tabindex="-1"></div><div id="installieren" hidden><p></p><button hidden>Installieren</button></div></section>
-<script src="bauwerke.js"></script><script src="ereignisse.js"></script><script src="spiel.js"></script><script src="motive.js"></script><script src="haeuser.js"></script><script src="karte.js"></script><script src="ton.js"></script>
+<script src="bauwerke.js"></script><script src="gemeinde.js"></script><script src="ereignisse.js"></script><script src="spiel.js"></script><script src="motive.js"></script><script src="haeuser.js"></script><script src="karte.js"></script><script src="ton.js"></script>
 <script>
 {
 const S=Spiel, K=Karte, $=id=>document.getElementById(id), KEY='muerbow-2', Z=i=>i==='wahl'?'<svg class="z" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg>':Motive.zeichen(i), TAG=[0,2.4,.9];
-let s=S.neu(), offen=null, tempo=1, rest=0, planen=false, sicher=false, filter='frei';
+let s=S.neu(), offen=null, tempo=1, rest=0, planen=false, flurAn=null, sicher=false, filter='frei';
 const kurz=id=>S.LEUTE[id].name.split(' ')[0], koepfe={}, kopf=id=>`<img alt="" src="${koepfe[id]??=K.kopf(id)}">`;
 const euro=x=>{const n=Math.round(x/100)*100; return `${(n||0).toLocaleString('de-DE')} €`;}, gm=x=>euro(x*1e4), dm=x=>euro(x*1e3), vz=(x,f)=>(x>0?'+':'−')+f(Math.abs(x));
 const zeit=()=>S.datum(s).zeit, esc=t=>t, KURZ={strasse:'Straße',laternen:'Laternen',glasfaser:'Glasfaser',bus:'Rufbus',solar:'Solardach',lade:'Ladesäulen',waerme:'Nahwärme',wind:'Windrad',spielplatz:'Spielplatz',kita:'Kita',club:'Jugendclub',skate:'Skatepark',sport:'Fußballplatz',flutlicht:'Flutlicht',wache:'Feuerwache',platz:'Dorfplatz',markt:'Markt',buehne:'Bühne',arzt:'Arzt',steg:'Badestelle',boote:'Boote',camping:'Camping',rad:'Radweg',rast:'Radstation',museum:'Museum',turm:'Turm',hofladen:'Hofladen',gewerbe:'Gewerbehof',cowork:'Coworking',gruender:'Gründerhaus'}, NAME={w:'Arbeit',k:'Dorfleben',t:'Ausflügler',u:'Umwelt'}, IKON={x:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>'};
@@ -90,6 +98,7 @@ function chips(d,leer='') {
 const geld=fx=>[fx.g&&`<span>${Z('g')} ${vz(fx.g,gm)}</span>`,fx.p&&`<span>${Z('p')} ${vz(fx.p,dm)}</span>`].filter(Boolean).join('');
 const bringt=fx=>`<div class="bringt">${['w','k','t','u'].filter(k=>fx?.[k]).map(k=>`<span class="${fx[k]>0?'plus':'minus'}">${NAME[k]} ${vz(fx[k],x=>x)}</span>`).join('')}</div>`;
 const balken=x=>`<span class="balken"><i class="${x<33?'mies':x<50?'mau':''}" style="width:${Math.max(3,x)}%"></i></span>`;
+const inTagen=()=>{ const n=S.naechsteSitzung(s)-s.tag; return n===1?'einem Tag':n+' Tagen'; };
 const tage=n=>n===1?'1 Tag':n+' Tage';
 
 function melde(t,d) { const m=document.createElement('div'); m.className='meldung'; m.innerHTML=t+chips(d); $('meldungen').append(m); while($('meldungen').children.length>2) $('meldungen').firstChild.remove(); setTimeout(()=>m.remove(),5200); }
@@ -108,7 +117,43 @@ function planKarte(p,back,lang) {
     :`${p.orte&&lang?`<p class="klein" style="margin-top:12px"><b>Wo soll das hin?</b></p>`:''}<div class="reihe">${orte.map(o=>`<button class="${p.orte?'neben':'haupt'}" data-a="bau" data-x="${p.id}" data-o="${o.id}" data-b="${back?1:''}" ${h?'disabled':''}>${p.orte?o.name:`Bauen für ${F(k)}`}</button>`).join('')}</div>${p.orte?`<p class="klein leise" style="margin-top:6px">Kostet ${F(k)}.</p>`:''}${h&&h!=='fehlt'?`<p class="klein leise" style="margin-top:6px">${back&&h==='trupp'?'In der Bäckerei wird schon gebaut.':GRUND[h]}</p>`:''}<div class="reihe">${euKnopf(p,back)}</div>`;
   return `<article class="${fehlt.length?'zu':''}"><div class="plan">${bild}<div>${lang?'':`<h3>${p.name}</h3>`}<p class="${lang?'':'klein leise'}">${p.text}</p>${back?'':bringt((p.orte?p.orte[1]:p).fx)}<p class="klein leise">Dauert ${tage(S.dauer(p,back))}.</p></div></div>${knopf}</article>`;
 }
+const mon=x=>gm(x/3), landName=id=>S.LAND.find(l=>l.id===id).name;
+const gesichter=f=>`<div class="rat">${Object.keys(S.LEUTE).map(id=>{ const [k,t]=f(id); return `<div class="${k}">${kopf(id)}<span>${t}</span></div>`; }).join('')}</div>`;
+const prognose=p=>{ const x=S.prognose(s,p); return `<h3 class="trenner">So denkt der Gemeinderat</h3>${gesichter(id=>x[id]>.7?['ja','dafür']:x[id]<-.7?['nein','dagegen']:['','unsicher'])}<p class="klein leise" style="margin-top:8px">Drei von fünf Stimmen reichen. Wer dir vertraut, stimmt eher zu.</p>`; };
+const ratGrund=()=>s.rat.length>=4?'Die Tagesordnung ist voll.':'';
+const zurueck=x=>`<button class="neben voll" data-a="menue" data-x="${x}">Zurück</button>`;
+function wirkung(w) { const f=w.fx, z=[...['w','k','t','u'].filter(k=>f[k]).map(k=>[f[k],`${NAME[k]} ${vz(f[k],x=>Math.max(1,Math.round(x)))}`]),f.e&&[f.e,`${vz(f.e,x=>Math.round(x))} Leute`],f.r&&[-f.r,'Mehr Gerede']].filter(Boolean); return `<div class="bringt">${z.map(([x,t])=>`<span class="${x>0?'plus':'minus'}">${t}</span>`).join('')}</div>`; }
 const BLATT={
+  antrag:()=>{ const o=offen.o, a=S.antrag(o.id), l=s.land[o.land], p={art:'antrag',id:o.id,land:o.land}, w=S.antragWert(s,p), kann=S.kannPunkt(s,p);
+    return `<div class="kopfzeile"><div><p class="klein leise">Bauantrag</p><h2 style="font-size:26px">${a.was}</h2><p class="klein"><b>${a.firma}</b></p></div>${X}</div><div class="plan"><img alt="" src="${K.bildBau(a.bau,a,zeit())}"><p>${a.text}</p></div>
+    <p style="margin-top:12px"><b>Wo:</b> ${landName(o.land)}, gehört ${{gemeinde:'der Gemeinde',radtke:'dem Agrarbetrieb Radtke',kirche:'der Kirche',privat:'einer Privatperson'}[l.von]}</p>${wirkung(w)}
+    <p class="klein" style="margin-top:6px">${w.g?`Kaufpreis für die Gemeinde: <b>${gm(w.g)}</b>. `:''}Steuern im Monat: <b>${mon(S.firmenSteuer(s,w.steuer))}</b></p>${prognose(p)}
+    <div class="wahl"><button data-a="entscheide" data-x="rat" ${kann?'':'disabled'}><span>In den Rat geben</span></button><button data-a="entscheide" data-x="auflagen" ${kann?'':'disabled'}><span>Nur mit Auflagen in den Rat</span><small>Weniger Nachteile, Firma kann abspringen</small></button><button data-a="entscheide" data-x="nein"><span>Ablehnen</span></button></div>${kann?'':`<p class="klein leise" style="margin-top:8px">${ratGrund()}</p>`}`; },
+  antragfolge:()=>`<h2 style="font-size:26px">${offen.f.wahl}</h2><p class="text" style="margin-top:10px">${offen.f.text}</p>${chips(offen.f.d)}<button class="haupt voll" data-a="zu">Weiter</button>`,
+  land:()=>{ const id=offen.x, g=S.LAND.find(l=>l.id===id), l=s.land[id], a=l.antrag&&S.antrag(l.antrag), dein=l.von==='gemeinde', im=s.pbau.find(b=>b.land===id)||s.bau.find(b=>b.art==='land'&&b.id===id), punkt=s.rat.find(p=>p.land===id), frage=s.offen.find(o=>o.art==='antrag'&&o.land===id);
+    const kopfz=`<div class="kopfzeile"><div><h2>${g.name}</h2><p class="klein leise">${g.ha} Hektar</p></div>${X}</div><p><b>Gehört:</b> ${S.BESITZER[l.von]}<br><b>Erlaubt ist:</b> ${S.NUTZUNG[l.nutzung].n}<br><b>Wert:</b> ${gm(S.landWert(s,id))}</p>`;
+    const bau=l.bau||im?.bau, name=bau&&(a?.was||{gemeindehaus:'Gemeindewohnungen',miethalle:'Halle zum Vermieten',park:'Dorfpark',haeuser:'Einfamilienhäuser'}[bau]||(im?.id&&S.antrag(im.id)?.was));
+    if(bau) return kopfz+`<div class="plan" style="margin-top:14px"><img alt="" src="${K.bildBau(bau,a||S.antrag(im?.id),zeit())}"><div><h3>${name}</h3><p class="klein leise">${im?`Wird gebaut, noch ${tage(im.bis-s.tag)}.`:l.firma||'Von der Gemeinde gebaut'}</p>${l.steuer?`<p class="klein">Steuern im Monat: <b>${mon(S.firmenSteuer(s,l.steuer))}</b></p>`:l.miete?`<p class="klein">Bringt der Gemeinde Miete.</p>`:''}</div></div>`;
+    if(punkt) return kopfz+`<p style="margin-top:14px"><b>Der Rat stimmt in ${inTagen()} ab:</b> ${S.titel(s,punkt)}</p>`;
+    if(frage) return kopfz+`<p style="margin-top:14px">Für dieses Grundstück liegt ein Bauantrag vor.</p><button class="haupt voll" data-a="antragauf" data-x="${frage.id}">Bauantrag ansehen</button>`;
+    const x=S.selbst(s,id), voll=ratGrund(), k=S.kaufpreis(s,id);
+    return kopfz+(x?`<h3 class="trenner">Selbst bauen</h3><div class="plan" style="margin-top:10px"><img alt="" src="${K.bildBau(x.bau,null,zeit())}"><div><h3>${x.name}</h3>${wirkung(x)}${x.miete?`<p class="klein">Miete im Monat: <b>${mon(x.miete)}</b></p>`:''}</div></div><button class="haupt voll" data-a="bebaue" data-x="${id}" ${S.frei(s)&&s.g>=x.kosten?'':'disabled'}>Bauen für ${gm(x.kosten)}</button>${!S.frei(s)?`<p class="klein leise">${GRUND.trupp}</p>`:s.g<x.kosten?`<p class="klein leise">${GRUND.geld}</p>`:''}`:'')
+      +`<h3 class="trenner">Umwidmen</h3><p class="klein leise">Der Rat legt fest, was hier erlaubt ist. Bauland ist mehr wert als Acker.</p><div class="reihe">${Object.entries(S.NUTZUNG).filter(([n])=>n!==l.nutzung&&!(n==='wiese'&&l.nutzung==='acker')).map(([n,q])=>`<button class="neben" data-a="punkt" data-x="umwidmen" data-o="${id}" data-z="${n}" ${S.kannPunkt(s,{art:'umwidmen',land:id,zu:n})?'':'disabled'}>${q.n}</button>`).join('')}</div>`
+      +(dein?`<button class="neben voll" data-a="punkt" data-x="verkauf" data-o="${id}" ${S.kannPunkt(s,{art:'verkauf',land:id})?'':'disabled'}>Verkaufen für ${gm(S.verkaufspreis(s,id))}</button>`:`<button class="neben voll" data-a="punkt" data-x="kauf" data-o="${id}" ${S.kannPunkt(s,{art:'kauf',land:id})?'':'disabled'}>Kaufen für ${gm(k)}</button>${S.verkauftNicht(s,id)?'<p class="klein leise" style="margin-top:6px">Radtke verkauft dir nichts. Er vertraut dir zu wenig.</p>':s.g<k?`<p class="klein leise" style="margin-top:6px">${GRUND.geld}</p>`:''}`)+(voll?`<p class="klein leise" style="margin-top:8px">${voll}</p>`:''); },
+  punkt:()=>{ const p=offen.p; return `<div class="kopfzeile"><div><p class="klein leise">Vorschlag für den Gemeinderat</p><h2 style="font-size:26px">${S.titel(s,p)}</h2></div>${X}</div>${p.art==='umwidmen'&&s.land[p.land].von!=='gemeinde'?`<p>Das Grundstück gehört dir nicht. Wird es mehr wert, verdient daran ${S.BESITZER[s.land[p.land].von]==='Privat'?'der Eigentümer':S.BESITZER[s.land[p.land].von]}.</p>`:''}${prognose(p)}<button class="haupt voll" data-a="insrat">In den Rat geben</button><button class="neben voll" data-a="zu">Lieber nicht</button>`; },
+  rat:()=>`<div class="kopfzeile"><div><h2>Gemeinderat</h2><p>Tagt wieder in ${inTagen()}</p></div>${X}</div><p>Der Rat entscheidet über Bauanträge, Grundstücke und Steuern. Fünf Leute stimmen ab, drei Stimmen reichen.</p>
+    <h3 class="trenner">Auf der Tagesordnung</h3>${s.rat.map(p=>{ const x=S.prognose(s,p); return `<div style="margin-top:12px"><b>${S.titel(s,p)}</b>${gesichter(id=>x[id]>.7?['ja','dafür']:x[id]<-.7?['nein','dagegen']:['','unsicher'])}</div>`; }).join('')||'<p class="leise">Nichts. Vorschläge machst du im Flurplan oder im Haushalt.</p>'}
+    ${s.protokoll.length?`<h3 class="trenner">Zuletzt entschieden</h3><table class="konto">${s.protokoll.map(p=>`<tr><td>${p.n}</td><td class="${p.ok?'plus':'minus'}">${p.ja} zu ${5-p.ja}</td></tr>`).join('')}</table>`:''}${zurueck('rathaus')}`,
+  ratfolge:()=>`<div class="kopfzeile"><h2>Der Rat hat entschieden</h2></div>${offen.erg.map((e,i)=>`<div class="${i?'trenner':''}"><h3>${e.n}</h3><p class="${e.ok?'plus':'minus'}"><b>${e.ok?'Angenommen':'Abgelehnt'}, ${e.ja} zu ${5-e.ja}</b></p>${gesichter(id=>e.st[id]?['ja','ja']:['nein','nein'])}${e.grund?`<p class="klein" style="margin-top:8px">${e.grund}</p>`:''}${chips(e.d)}</div>`).join('')}<button class="haupt voll" data-a="zu">Weiter</button>`,
+  gebaeude:()=>`<div class="kopfzeile"><div><h2>Gemeindegebäude</h2><p>Kosten im Monat: <b>${mon(Object.keys(s.geb).reduce((n,id)=>n+S.gebFix(s,id),0))}</b></p></div>${X}</div><p class="klein leise">Marode Häuser kosten mehr und ärgern das Dorf.</p><div class="liste">${Object.keys(s.geb).sort((a,b)=>s.geb[a].z-s.geb[b].z).map(id=>{ const g=s.geb[id], h=Gemeinde.gebaeude[id], b=s.bau.find(b=>b.art==='sanieren'&&b.id===id), k=S.sanierKosten(s,id), e=S.sanierKosten(s,id,1), t=S.frei(s)>0;
+      return `<article><div class="plan"><img alt="" src="${h?K.bildHaus(h.ort,s,zeit()):K.bild(id,s,zeit(),s.gebaut[id])}"><div><h3>${S.gebName(id)}</h3><p class="klein leise">Zustand: ${g.z<20?'verfällt':g.z<40?'marode':g.z<65?'geht so':g.z<85?'gut':'wie neu'}</p>${balken(g.z)}<p class="klein">Kostet ${mon(S.gebFix(s,id))} im Monat${h?.miete?', vermietet':''}</p></div></div>
+      ${b?`<p><b>Handwerker sind da, noch ${tage(b.bis-s.tag)}.</b></p>`:`<div class="reihe">${g.z<=85?`<button class="neben" data-a="saniere" data-x="${id}" ${t&&s.g>=k?'':'disabled'}>Sanieren<br>${gm(k)}</button>`:''}${g.spar?'':`<button class="neben" data-a="saniere" data-x="${id}" data-o="1" ${t&&s.g>=e?'':'disabled'}>Energie sparen<br>${gm(e)}</button>`}${h?.miete?`<button class="neben" data-a="punkt" data-x="hausverkauf" data-o="${id}" ${S.kannPunkt(s,{art:'hausverkauf',id})?'':'disabled'}>Verkaufen<br>${gm(S.hauspreis(s,id))}</button>`:''}</div>${g.spar?'<p class="klein plus"><b>Spart schon Energie.</b></p>':''}`}</article>`; }).join('')}</div>${S.frei(s)?'':`<p class="klein leise" style="margin-top:10px">${GRUND.trupp}</p>`}${zurueck('rathaus')}`,
+  haushalt:()=>{ const h=S.haushalt(s), z=l=>l.map(([n,x])=>`<tr><td>${n}</td><td>${mon(x)}</td></tr>`).join(''), st=s.rat.find(p=>p.art==='steuer');
+    return `<div class="kopfzeile"><div><h2>Haushalt</h2><p>Alles im Monat. In der Kasse: <b>${gm(s.g)}</b></p></div>${X}</div><h3>Einnahmen</h3><table class="konto">${z(h.ein)}<tr class="summe"><td>Zusammen</td><td class="plus">${mon(h.se)}</td></tr></table><h3 style="margin-top:14px">Ausgaben</h3><table class="konto">${z(h.aus)}<tr class="summe"><td>Zusammen</td><td class="minus">${mon(h.sa)}</td></tr></table>
+    <p class="text" style="margin-top:12px"><b>${h.rest>=0?'Bleibt übrig':'Es fehlen'}: <span class="${h.rest>=0?'plus':'minus'}">${mon(Math.abs(h.rest))}</span></b></p>
+    <h3 class="trenner">Steuern</h3><div class="preise">${[['niedrig','Niedrig'],['normal','Normal'],['hoch','Hoch']].map(([i,n])=>`<button class="neben" data-a="punkt" data-x="steuer" data-z="${i}" aria-pressed="${s.steuer===i}" ${s.steuer===i||S.kannPunkt(s,{art:'steuer',zu:i})?'':'disabled'}>${n}</button>`).join('')}</div><p class="klein leise" style="margin-top:6px">${st?`Der Rat stimmt bald ab: Steuern ${st.zu}.`:{niedrig:'Betriebe freuen sich, der Kasse fehlt Geld.',normal:'Ändern kann das nur der Gemeinderat.',hoch:'Mehr Geld, aber Betriebe ärgern sich.'}[s.steuer]}</p>
+    <h3 class="trenner">Mieten in Gemeindewohnungen</h3><div class="preise">${[['billig','Billig'],['normal','Normal'],['teuer','Teuer']].map(([i,n])=>`<button class="neben" data-a="miete" data-x="${i}" aria-pressed="${s.miete===i}">${n}</button>`).join('')}</div>
+    ${tun('haushalt','Sparen im Haushalt',`${tage(S.DAUER.haushalt)}, bringt ${gm(S.AKTIONEN.haushalt.g)}`)}${zurueck('rathaus')}`; },
   intro:()=>`<h2>Du bist Bürgermeister!</h2><p class="text" style="margin-top:10px">Und Bäcker bist du auch noch. Weck das verschlafene Mürbow auf. In drei Jahren wird wieder gewählt.</p>
     <p class="text" style="margin-top:10px">Tippe auf die <b>Sprechblasen</b>, wenn jemand etwas will. Tippe auf <b>Bauen</b>, um Bautrupps loszuschicken. Die Zeit läuft von allein.</p><button class="haupt voll" data-a="los">Los geht’s</button>`,
   frage:()=>{ const o=offen.o, e=S.suche(o), g=o.art==='gross', w=g?e.wahl:e.a.map(a=>({t:a[0],fx:a[1]}));
@@ -127,9 +172,9 @@ const BLATT={
     <button class="haupt voll" data-a="tue" data-x="besuch" data-o="${id}" ${S.kannIch(s,'b_'+id)?'':'disabled'}>${s.ich?'Du bist gerade beschäftigt':w?`Wieder in ${tage(w)}`:`Besuchen (${tage(S.DAUER.besuch)})`}</button>`; },
   rathaus:()=>{ const w=S.wahl(s); return `<div class="kopfzeile"><div><h2>Rathaus</h2><p>${s.tag<S.ENDE?`Noch ${Math.ceil((S.ENDE-s.tag)/10)} Monate bis zur Wahl`:'Wahltag'}</p></div>${X}</div>
     <p>Wenn heute Wahl wäre: <b class="${w.sieg?'plus':'minus'}">${Math.round(w.anteil)} %</b> für dich. Du brauchst mehr als die Hälfte.</p>
-    <div class="werte">${['w','k','t','u'].map(k=>`<span>${Z(k)} ${NAME[k]}</span>${balken(s[k])}`).join('')}<span>${Z('r')} Gerede</span><span>${s.r<8?'kaum':s.r<18?'ein bisschen':s.r<30?'viel':'alle reden!'}</span></div>
-    <p>Die Gemeinde nimmt im Monat <b>${gm(S.einnahmen(s)/3)}</b> ein.</p>
-    <h3 class="trenner">Selbst anpacken</h3>${tun('haushalt','Sparen im Haushalt',`${tage(S.DAUER.haushalt)}, bringt ${gm(S.AKTIONEN.haushalt.g)}`)}${tun('sprechen','Sprechstunde halten',`${tage(S.DAUER.sprechen)}, alle freuen sich`)}${tun('spende','Fürs Dorf spenden',`kostet ${dm(4)} aus der Bäckerei`)}
+    <h3 class="trenner">Gemeinde führen</h3><div class="amt"><button data-a="flur" data-x="besitz">Flurplan<small>Wem gehört was?</small></button><button data-a="menue" data-x="rat">Gemeinderat<small>${s.rat.length?`${s.rat.length} auf der Liste`:`in ${inTagen()}`}</small></button><button data-a="menue" data-x="haushalt">Haushalt<small>${vz(S.einnahmen(s)/3,gm)} im Monat</small></button><button data-a="menue" data-x="gebaeude">Gebäude<small>${(n=>n?`${n} marode`:'alle in Ordnung')(Object.values(s.geb).filter(g=>g.z<40).length)}</small></button></div>
+    <h3 class="trenner">So steht das Dorf da</h3><div class="werte">${['w','k','t','u'].map(k=>`<span>${Z(k)} ${NAME[k]}</span>${balken(s[k])}`).join('')}<span>${Z('r')} Gerede</span><span>${s.r<8?'kaum':s.r<18?'ein bisschen':s.r<30?'viel':'alle reden!'}</span></div>
+    <h3 class="trenner">Selbst anpacken</h3>${tun('sprechen','Sprechstunde halten',`${tage(S.DAUER.sprechen)}, alle freuen sich`)}${tun('spende','Fürs Dorf spenden',`kostet ${dm(4)} aus der Bäckerei`)}
     <h3 class="trenner">Einstellungen</h3><div class="reihe"><button class="neben" data-a="ton" data-x="musik">Musik: ${Ton.laut.musik?'an':'aus'}</button><button class="neben" data-a="ton" data-x="klang">Geräusche: ${Ton.laut.klang?'an':'aus'}</button><button class="neben" data-a="neu">${sicher?'Wirklich? Noch einmal tippen':'Neu anfangen'}</button></div><p class="klein leise" style="margin-top:12px">Mürbow und seine Bewohner sind erfunden. Der Spielstand bleibt auf diesem Gerät.</p>`; },
   ende:()=>{ if(s.phase==='pleite') return `<h2>Die Bäckerei ist pleite</h2><p class="text" style="margin-top:10px">Die Bank hat den Ofen abgeholt. Ein Bäcker ohne Ofen ist hier kein Bürgermeister.</p><button class="haupt voll" data-a="frisch">Noch einmal spielen</button>`;
     const w=S.wahl(s); return `<p><b>${w.sieg?'Gewonnen!':'Verloren.'}</b> Wahlabend in Mürbow</p><p class="gross ${w.sieg?'plus':'minus'}" style="margin:8px 0 10px">${w.anteil.toFixed(1).replace('.',',')} %</p><h2>${w.titel}</h2><p class="text" style="margin-top:10px">${w.sieg?'Fünf weitere Jahre im Rathaus.':`Es gewinnt: ${w.gegner}.`}</p><ul class="chips"><li>${Object.keys(s.gebaut).length} Dorfprojekte</li><li>${Object.keys(s.ausbau).length} Ausbauten</li><li>${s.e} Leute</li></ul>
@@ -142,7 +187,8 @@ function auf(o,fokus=true) { offen=o; sicher=false; zeigeBlatt(); $('rolle').scr
 function zeigeBlatt() {
   const b=$('blatt'); b.hidden=!offen; document.body.classList.toggle('mitblatt',!!offen); $('unten').hidden=!!offen&&innerWidth<760; $('blasen').hidden=!!offen; if(offen){ b.dataset.art=offen.art; const y=$('rolle').scrollTop; $('rolle').innerHTML=BLATT[offen.art](); $('rolle').scrollTop=y; }
 }
-function zu() { if(offen&&['intro','ende'].includes(offen.art)) return; const vorher=offen?.art; offen=null; zeigeBlatt(); if(planen&&vorher==='plan') plane(true); rahmen(); }
+function zu() { if(offen&&['intro','ende'].includes(offen.art)) return; const vorher=offen?.art; offen=null; zeigeBlatt(); if(planen&&vorher==='plan') plane(true); if(flurAn) flure(flurAn); rahmen(); }
+function flure(art) { flurAn=art; $('dock').hidden=!!art; $('flurleiste').hidden=!art; K.setzeFlur(art); if(art) $('flurleiste').innerHTML=`<div class="legende">${Object.entries(art==='besitz'?{gemeinde:'Gemeinde',radtke:'Radtke',kirche:'Kirche',privat:'Privat',du:'Du'}:{acker:'Acker',wiese:'Wiese',erholung:'Park und Freizeit',gewerbe:'Gewerbe',wohnen:'Wohnen'}).map(([i,n])=>`<span><i style="background:${K.FARBE[art][i]}"></i>${n}</span>`).join('')}</div><div class="reihe"><button class="neben" data-a="flur" data-x="besitz" aria-pressed="${art==='besitz'}">Wem?</button><button class="neben" data-a="flur" data-x="nutzung" aria-pressed="${art==='nutzung'}">Wofür?</button><button class="haupt" data-a="flurzu">Fertig</button></div>`; blasenKey=''; baueBlasen(); rahmen(); }
 function plane(an,wahl) { planen=an; $('dock').hidden=an; $('bauleiste').hidden=!an; if(an) $('bauleiste').innerHTML=`<p>Tippe auf einen Bauplatz. <span class="leise">${['Kein Bautrupp','Ein Bautrupp','Zwei Bautrupps'][S.frei(s)]} frei</span></p><div><button class="neben" data-a="liste">Als Liste</button><button class="haupt" data-a="fertig">Fertig</button></div>`;
   K.setzeBau(an?S.PROJEKTE.filter(p=>!s.gebaut[p.id]&&!S.baut(s,p.id)).map(p=>({ id:p.id, wo:p.orte?.[1].id, zu:S.fehlt(s,p).length>0, wahl:p.id===wahl })):false); baueBlasen(); rahmen(); }
 
@@ -150,15 +196,17 @@ function plane(an,wahl) { planen=an; $('dock').hidden=an; $('bauleiste').hidden=
 let blasen=[], blasenKey='';
 function baueBlasen() {
   const l=[]; if(planen){ for(const p of S.PROJEKTE) if(!s.gebaut[p.id]&&!S.baut(s,p.id)&&!S.fehlt(s,p).length){ const o=K.ort(p.id,p.orte?.[1].id), h=S.hindert(s,p); l.push({ x:o.x+o.w/2,y:o.y+o.d/2,z:['laternen','strasse','rad','sport'].includes(p.id)?.4:1.4, h:`<button class="preis ${h==='geld'||h==='eu'?'arm':''}" data-a="plan" data-x="${p.id}">${KURZ[p.id]}</button>` }); } }
-  else { const n={}; for(const o of s.offen){ const f=K.FEST.find(q=>q.id===K.HEIM[o.wer])||K.ORTE.wache, i=n[o.wer]=(n[o.wer]||0)+1; l.push({ o, x:f.x+f.w/2,y:f.y+f.d/2,z:3.1,dx:(i-1)*64,rand:1,h:`<button class="ruf ${o.art}" data-a="frage" data-x="${o.id}" aria-label="${S.LEUTE[o.wer].name} möchte etwas">${kopf(o.wer)}</button>` }); }
-    for(const b of s.bau){ const o=b.back?K.FEST[0]:K.ort(b.id,b.ort); l.push({ b, x:o.x+o.w/2,y:o.y+o.d/2,z:b.back?3.6:1.9,h:'<div class="fort"><i></i></div>' }); } }
+  else if(flurAn){ for(const g of S.LAND) l.push({ x:g.x+g.w/2,y:g.y+g.d/2,z:.5,h:`<button class="preis feld" data-a="land" data-x="${g.id}">${g.name}</button>` }); }
+  else { const n={}; for(const o of s.offen){ if(o.art==='antrag'){ const g=S.LAND.find(l=>l.id===o.land), a=S.antrag(o.id); l.push({ o, x:g.x+g.w/2,y:g.y+g.d/2,z:1.2,rand:1,h:`<button class="ruf antrag" data-a="antragauf" data-x="${o.id}" aria-label="Bauantrag: ${a.was}"><img alt="" src="${K.bildBau(a.bau,a,zeit())}"></button>` }); continue; } const f=K.FEST.find(q=>q.id===K.HEIM[o.wer])||K.ORTE.wache, i=n[o.wer]=(n[o.wer]||0)+1; l.push({ o, x:f.x+f.w/2,y:f.y+f.d/2,z:3.1,dx:(i-1)*64,rand:1,h:`<button class="ruf ${o.art}" data-a="frage" data-x="${o.id}" aria-label="${S.LEUTE[o.wer].name} möchte etwas">${kopf(o.wer)}</button>` }); }
+    for(const b of [...s.bau,...s.pbau]){ const g=b.land||b.art==='land'&&b.id, o=b.back?K.FEST[0]:g?S.LAND.find(l=>l.id===g):b.art?K.gebOrt(b.id):K.ort(b.id,b.ort); l.push({ b, x:o.x+o.w/2,y:o.y+o.d/2,z:b.back?3.6:1.9,h:'<div class="fort"><i></i></div>' }); } }
   const key=l.map(x=>x.h+x.x+x.y+(x.dx||0)).join(); if(key!==blasenKey){ blasenKey=key; $('blasen').innerHTML=l.map(x=>x.h).join(''); } const el=$('blasen').children; l.forEach((x,i)=>{ x.el=el[i]; }); blasen=l;
 }
 let obenH=120, untenH=100; const messe=()=>{ obenH=$('oben').getBoundingClientRect().bottom+8; untenH=$('unten').hidden?0:$('unten').offsetHeight+10; };
 function setzeBlasen() {
   const W=innerWidth-(offen&&innerWidth>=760?424:0), HH=innerHeight;
   const da=[]; for(const x of blasen){ let [a,b]=K.schirm(x.x,x.y,x.z); const w=x.breit??=x.el.offsetWidth, h=x.hoch??=x.el.offsetHeight; a+=(x.dx||0)-w/2; b-=h; if(x.rand){ const A=Math.max(8,Math.min(W-w-8,a)), C=Math.max(obenH,Math.min(HH-untenH-h-8,b)), am=Math.abs(A-a)>1||Math.abs(C-b)>1; if(am!==x.am){ x.am=am; x.el.classList.toggle('rand',am); } a=A;b=C; const r=Math.round(100*Math.max(0,(x.o.bis-s.tag)/26)); if(r!==x.r){ x.r=r; x.el.style.setProperty('--rest',r+'%'); } }
-    if(planen){ for(let k=0;k<6;k++){ const c=da.find(c=>a<c[0]+c[2]+4&&a+w+4>c[0]&&b<c[1]+h+4&&b+h+4>c[1]); if(!c) break; b=c[1]-h-5; } da.push([a,b,w]); }
+    if(flurAn){ if(a+w/2>-14&&a+w/2<W+14) a=Math.max(6,Math.min(W-w-6,a)); b+=h/2; }
+    if(planen||flurAn){ for(let k=0;k<6;k++){ const c=da.find(c=>a<c[0]+c[2]+4&&a+w+4>c[0]&&b<c[1]+h+4&&b+h+4>c[1]); if(!c) break; b=flurAn?c[1]+h+5:c[1]-h-5; } da.push([a,b,w]); }
     if(x.b){ const q=Math.min(100,100*(s.tag+rest-x.b.von)/(x.b.bis-x.b.von)); x.el.firstChild.style.width=Math.max(4,q)+'%'; } x.el.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; }
 }
 const setze=(el,h)=>{ if(el._h!==h){ el._h=h; el.innerHTML=h; } };
@@ -166,7 +214,7 @@ function rahmen() {
   const d=S.datum(s), w=S.wahl(s); setze($('stand'),[['g',gm(s.g),'Gemeinde'],['p',dm(s.p),'Bäckerei'],['e',s.e,'Leute'],['wahl',Math.round(w.anteil)+' %','Umfrage']].map(x=>`<div><b>${Z(x[0])}${x[1]}</b><span>${x[2]}</span></div>`).join(''));
   $('zeit').firstChild.textContent=`${d.monat} ${d.jahr}`; for(const b of $('zeit').querySelectorAll('button')) b.setAttribute('aria-pressed',+b.dataset.x===tempo);
   setze($('dock'),[['bauen','Bauen','<path d="M4 24l11-11M13 6l9 9-3 3-9-9zM16 4c4-1 8 1 9 5l-4 4-8-8z"/>'],['baeckerei','Bäckerei','<path d="M3 17c0-6 5-10 11-10s11 4 11 10-5 7-11 7S3 23 3 17zM9 11l2 5M14 10l2 6M19 11l1 4"/>'],['leute','Dorfleute','<circle cx="10" cy="9" r="4.5"/><path d="M2 24c0-6 3-9 8-9s8 3 8 9zM19 5a4 4 0 010 8M21 15c3 1 5 4 5 9"/>'],['rathaus','Rathaus','<path d="M3 11L14 4l11 7zM5 12v10M11 12v10M17 12v10M23 12v10M3 24h22"/>']].map(([a,n,p])=>`<button data-a="menue" data-x="${a}"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${p}</svg>${n}</button>`).join(''));
-  const i=s.ich; $('ich').hidden=!i||planen; if(i){ setze($('ich'),`${kopf('ich')}<span>${{besuch:'Bei '+(S.LEUTE[i.x]?kurz(i.x):''),haushalt:'Du sparst',backen:'Du backst',sprechen:'Sprechstunde',antrag:'EU-Antrag'}[i.was]}</span><span class="strich"><i></i></span>`); $('ich').querySelector('i').style.width=Math.min(100,100*(s.tag+rest-i.von)/(i.bis-i.von))+'%'; }
+  const i=s.ich; $('ich').hidden=!!(!i||planen||flurAn); if(i){ setze($('ich'),`${kopf('ich')}<span>${{besuch:'Bei '+(S.LEUTE[i.x]?kurz(i.x):''),haushalt:'Du sparst',backen:'Du backst',sprechen:'Sprechstunde',antrag:'EU-Antrag'}[i.was]}</span><span class="strich"><i></i></span>`); $('ich').querySelector('i').style.width=Math.min(100,100*(s.tag+rest-i.von)/(i.bis-i.von))+'%'; }
   if(!planen) baueBlasen(); messe();
 }
 function sichere() { try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch{} }
@@ -175,12 +223,12 @@ function sichere() { try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch{} 
 function einTag() {
   for(const m of S.tag(s)) {
     if(m.art==='anliegen') Ton.spiele('tuer');
-    else if(m.art==='ende'){ rahmen(); auf({art:'ende'}); K.zuOrt('kirche',frei(),.9); Ton.spiele(s.phase==='wahl'&&S.wahl(s).sieg?'sieg':'niederlage'); }
+    else if(m.art==='rat'){ if(offen?.art!=='ende'){ auf({art:'ratfolge',erg:m.erg}); Ton.spiele('papier'); } } else if(m.art==='ende'){ rahmen(); auf({art:'ende'}); K.zuOrt('kirche',frei(),.9); Ton.spiele(s.phase==='wahl'&&S.wahl(s).sieg?'sieg':'niederlage'); }
     else { melde(m.t,m.d); if(m.art==='gebaut'||m.art==='ausbau') Ton.spiele('bauen'); else if(m.art==='eu') Ton.spiele('papier'); }
   }
   Ton.stelle(zeit()); sichere(); rahmen();
 }
-let letzt=0, traege=0, bilder=0; const ruht=()=>s.phase!=='spiel'||offen||planen||!tempo;
+let letzt=0, traege=0, bilder=0; const ruht=()=>s.phase!=='spiel'||offen||planen||flurAn||!tempo;
 function lauf(t) {
   requestAnimationFrame(lauf); if(t-letzt<15) return; const roh=t-letzt, dt=Math.min(.1,roh/1000); letzt=t; if(roh<400){ traege+=roh; if(++bilder>=60){ if(traege/bilder>42) K.groeber(); traege=bilder=0; } } const still=ruht();
   if(!still){ rest+=dt/TAG[tempo]; if(rest>=1){ rest=0; einTag(); } if(s.ich){ const i=$('ich').querySelector('i'); if(i) i.style.width=Math.min(100,100*(s.tag+rest-s.ich.von)/(s.ich.bis-s.ich.von))+'%'; } }
@@ -190,7 +238,14 @@ function lauf(t) {
 // --- Tippen ---
 const TUN={
   los:()=>{ s.phase='spiel'; offen=null; zeigeBlatt(); K.zu(12.8,10.6,{},innerWidth<600?1:1.25); }, zu, tempo:x=>{ tempo=+x; }, ton:x=>{ Ton.schalte(x); zeigeBlatt(); },
-  menue:x=>{ if(x==='bauen'){ if(offen) zu(); plane(true); K.zu(12,11.5,{unten:120},innerWidth<600?.75:.95); } else { auf({art:x}); if(x==='baeckerei') K.zuOrt('baeckerei',frei()); if(x==='rathaus') K.zuOrt('gemeinde',frei()); } },
+  menue:x=>{ if(x==='bauen'){ if(offen) zu(); plane(true); K.zu(12,11.5,{unten:120},innerWidth<600?.75:.95); } else { auf({art:x}); if(x==='baeckerei') K.zuOrt('baeckerei',frei()); if(flurAn) flure(null); if(x==='rathaus') K.zuOrt('gemeinde',frei()); } },
+  flur:x=>{ const neu=!flurAn; offen=null; zeigeBlatt(); flure(x); if(neu) K.zu(14,11.5,{unten:130},innerWidth<600?.31:.62); }, flurzu:()=>{ flure(null); K.zu(12.8,10.6,{},innerWidth<600?1:1.25); },
+  land:x=>{ auf({art:'land',x}); K.zuLand(x,frei()); }, antragauf:x=>{ const o=s.offen.find(o=>o.art==='antrag'&&o.id===x); if(o){ auf({art:'antrag',o}); K.zuLand(o.land,frei()); } },
+  entscheide:x=>{ const f=S.entscheide(s,offen.o,x); if(f){ auf({art:'antragfolge',f}); Ton.spiele('papier'); } },
+  punkt:(x,o,k)=>{ const p=x==='steuer'?{art:x,zu:k.dataset.z}:x==='hausverkauf'?{art:x,id:o}:x==='umwidmen'?{art:x,land:o,zu:k.dataset.z}:{art:x,land:o}; if(S.kannPunkt(s,p)) auf({art:'punkt',p}); },
+  insrat:()=>{ if(S.insRat(s,offen.p)){ Ton.spiele('papier'); melde(`Der Rat stimmt in ${inTagen()} ab.`); zu(); } },
+  bebaue:x=>{ if(!S.bebaue(s,x)) return; Ton.spiele('bauen'); offen=null; zeigeBlatt(); if(flurAn) flure(null); K.zuLand(x,{}); melde('Der Bautrupp fährt los.'); },
+  saniere:(x,o)=>{ if(S.saniere(s,x,!!o)){ Ton.spiele('bauen'); zeigeBlatt(); } }, miete:x=>{ s.miete=x; zeigeBlatt(); },
   fertig:()=>plane(false), liste:()=>auf({art:'liste'}), filter:x=>{ filter=x; zeigeBlatt(); }, plan:x=>{ const p=S.proj(x); if(planen) plane(true,x); auf({art:'plan',x}); K.zuOrt(x,frei(),undefined,p.orte?.[1].id); },
   frage:x=>{ const o=s.offen.find(o=>o.id===x); if(!o) return; auf({art:'frage',o}); K.zuOrt(K.HEIM[o.wer],frei()); },
   antwort:x=>{ const o=offen.o, f=S.antworte(s,o,+x); if(f){ auf({art:'folge',f,wer:o.wer}); Ton.spiele('wahl'); } },
@@ -198,15 +253,16 @@ const TUN={
   antrag:(x,o)=>{ if(S.beantrage(s,x,!!o)){ Ton.spiele('papier'); zeigeBlatt(); melde('Du schreibst den EU-Antrag. Die Antwort dauert.'); } },
   person:x=>{ auf({art:'person',x}); K.zuOrt(K.HEIM[x],frei()); }, preis:x=>{ s.preis=x; zeigeBlatt(); },
   tue:(x,o)=>{ const d=S.tue(s,x,o); if(!d) return; if(x==='spende'){ Ton.spiele('kasse'); melde('Danke für die Spende!',d); zeigeBlatt(); return; } Ton.spiele({besuch:'tuer',backen:'ofen',haushalt:'papier',sprechen:'tuer'}[x]); offen=null; zeigeBlatt(); K.zu(13.8,10.5); },
-  neu:()=>{ if(sicher) TUN.frisch(); else { sicher=true; zeigeBlatt(); } }, frisch:()=>{ s=S.neu([...Object.keys(s.wahlen),...s.gelesen]); rest=0; tempo=1; K.neu(); plane(false); auf({art:'intro'}); K.zuOrt('baeckerei',frei()); },
+  neu:()=>{ if(sicher) TUN.frisch(); else { sicher=true; zeigeBlatt(); } }, frisch:()=>{ s=S.neu([...Object.keys(s.wahlen),...s.gelesen]); rest=0; tempo=1; K.neu(); flure(null); plane(false); auf({art:'intro'}); K.zuOrt('baeckerei',frei()); },
 };
 document.addEventListener('click',e=>{ const k=e.target.closest('[data-a]'); Ton.wecke(); if(!k||k.disabled) return; const a=k.dataset.a; TUN[a](k.dataset.x,k.dataset.o,k); if(!['antwort','bau','antrag','tue'].includes(a)) Ton.spiele('klick'); rahmen(); sichere(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') offen?zu():planen&&plane(false); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') offen?zu():planen?plane(false):flurAn&&flure(null); });
 addEventListener('resize',()=>{ zeigeBlatt(); messe(); }); document.addEventListener('visibilitychange',()=>{ if(document.hidden) sichere(); });
 function aufKarte(t) {
   Ton.wecke(); if(s.phase!=='spiel') return; if(!t){ if(offen) zu(); return; }
-  if(t.art==='fund'&&!planen){ const f=S.hebeAuf(s); if(f){ melde(f.t,f.d); Ton.spiele('kasse'); rahmen(); sichere(); } return; }
-  if(t.art==='plan') return TUN.plan(t.id); if(planen) return;
+  if(t.art==='fund'&&!planen&&!flurAn){ const f=S.hebeAuf(s); if(f){ melde(f.t,f.d); Ton.spiele('kasse'); rahmen(); sichere(); } return; }
+  if(t.art==='plan') return TUN.plan(t.id); if(planen) return; if(t.art==='land') return TUN.land(t.id); if(flurAn){ if(offen) zu(); return; }
+  if((t.id==='h1'&&s.geb.wohnA)||(t.id==='h3'&&s.geb.wohnB)) return TUN.menue('gebaeude');
   if(t.art==='baustelle') return TUN.plan(t.id); const wer=Object.entries(K.HEIM).find(([,h])=>h===t.id||(h==='wache'&&t.id==='schuppen'))?.[0];
   if(t.id==='baeckerei'||t.id==='filiale') TUN.menue('baeckerei'); else if(t.id==='gemeinde') TUN.menue('rathaus'); else if(wer) TUN.person(wer); else if(S.proj(t.id)) TUN.plan(t.id); else if(t.id==='speicher') TUN.plan('cowork'); else if(offen) zu(); rahmen();
 }
