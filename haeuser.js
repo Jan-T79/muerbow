@@ -59,7 +59,7 @@ const Haeuser = (() => {
       if(o.schorn) { const [cx,cy]=o.schorn; quader(x+cx,y+cy,h+rh*.45,.2,.2,rh*.55+.28,'#b5604a',schnee?'#fff':'#5c3a35'); }
     }
     // Platten aufs vordere Dach (Solar)
-    function solar(x,y,w,d,h,rh,n=3,first='x') { const P=(t,s)=>first==='x'?[s,y+d/2+(d/2)*(1-t),h+rh*t+.05]:[x+w/2+(w/2)*(1-t),s,h+rh*t+.05]; const a=first==='x'?x:y, br=(first==='x'?w:d); for(let i=0;i<n;i++) for(const [t0,t1] of [[.12,.46],[.52,.86]]){ const s0=a+br*(i+.08)/n, s1=a+br*(i+.92)/n; f([P(t0,s0),P(t0,s1),P(t1,s1),P(t1,s0)],'#2b4a80'); l([P(t0,s0),P(t0,s1),P(t1,s1),P(t1,s0)],'#8fb4e0',1,true); l([P(t0,(s0+s1)/2),P(t1,(s0+s1)/2)],'#8fb4e088',.8); } }
+    function solar(x,y,w,d,h,rh,n=3,first='x',bis=n) { const P=(t,s)=>first==='x'?[s,y+d/2+(d/2)*(1-t),h+rh*t+.05]:[x+w/2+(w/2)*(1-t),s,h+rh*t+.05]; const a=first==='x'?x:y, br=(first==='x'?w:d); for(let i=0;i<bis;i++) for(const [t0,t1] of [[.12,.46],[.52,.86]]){ const s0=a+br*(i+.08)/n, s1=a+br*(i+.92)/n; f([P(t0,s0),P(t0,s1),P(t1,s1),P(t1,s0)],'#2b4a80'); l([P(t0,s0),P(t0,s1),P(t1,s1),P(t1,s0)],'#8fb4e0',1,true); l([P(t0,(s0+s1)/2),P(t1,(s0+s1)/2)],'#8fb4e088',.8); } }
     const ell=(x,y,z,rx,ry,col)=>{ const [a,b]=pt(x,y,z); c.beginPath(); c.ellipse(a,b,rx,ry,0,0,7); c.fillStyle=col; c.fill(); };
     const kugel=(x,y,z,r,col)=>{ const [a,b]=pt(x,y,z), g=c.createRadialGradient(a-r*.4,b-r*.45,r*.15,a,b,r); g.addColorStop(0,hell(col,.42)); g.addColorStop(.55,col); g.addColorStop(1,dunkel(col,.26)); c.beginPath(); c.arc(a,b,r,0,7); c.fillStyle=g; c.fill(); };
     function zyl(x,y,z,r,h,col,top) { const [a,b]=pt(x,y,z), R=r*45, Q=R/2, H=h*HZ, g=c.createLinearGradient(a-R,0,a+R,0); g.addColorStop(0,hell(col,.15)); g.addColorStop(.5,col); g.addColorStop(1,dunkel(col,.3)); c.beginPath(); c.ellipse(a,b,R,Q,0,0,Math.PI); c.lineTo(a-R,b-H); c.ellipse(a,b-H,R,Q,0,Math.PI,0,true); c.closePath(); c.fillStyle=g; c.fill(); c.beginPath(); c.ellipse(a,b-H,R,Q,0,0,7); c.fillStyle=top||hell(col,.35); c.fill(); }
@@ -189,6 +189,40 @@ const Haeuser = (() => {
     const mauer=(vornWand,x,y,lang,hoch)=>{ const n=Math.round(lang/.16); let vor=hoch; for(let i=0;i<n;i++){ const h=Math.max(.16,hoch*(.62+z()*.42)), s=i*lang/n, b=lang/n+.01; for(let q=0;q<h/.085;q++){ const hh=Math.min(.085,h-q*.085), cc=(vornWand?w:si), ton=z()<.5?dunkel(cc,z()*.16):hell(cc,z()*.14); vornWand?m.vorn(y,x+s,q*.085,b,hh,z()<.17?p:ton):m.seite(x,y+s,q*.085,b,hh,z()<.12?dunkel(p,.2):ton); } } };
     mauer(1,0,.14,2.9,1); m.boden(.05,.2,2.75,1.15,'#8b8570'); m.l([[.25,.25,1.02],[1.35,1.2,.06]],'#6b4a30',4); m.l([[.3,.22,1.05],[1.4,1.17,.09]],'#94694a',1.4); m.l([[1.7,.2,.9],[2.35,1.2,.05]],'#6b4a30',4); for(let i=0;i<14;i++) m.quader(.5+z()*1.9,.4+z()*.8,0,.12,.09,.06+z()*.06,i%2?w:'#8f8a7c');
     mauer(0,2.9,.1,1.3,.8); mauer(1,0,1.42,.9,.8); mauer(1,1.95,1.42,.95,.55); m.busch(1.45,.75,6.5); m.busch(2.4,.55,5); m.busch(3.1,1.6,5.5); m.busch(-.1,1.65,5.5); m.busch(1.4,1.55,3.6); } };
+  // --- Baustellen ---
+  const HOLZ='#c0925a', STAHL='#8d949c';
+  // Module, die nach und nach aufs Rathausdach kommen
+  D.solarteil={ h:3, z:(m,s,o)=>m.solar(0,0,2.4,1.9,1.5,.85,4,'x',o.teile) };
+  // Gerüst vor der vorderen und der rechten Wand, gh = Höhe
+  D.geruest={ h:3.4, z:(m,s,o)=>{ const { w,d,gh }=o, n=Math.max(2,Math.round(w/.62)), q=Math.max(2,Math.round(d/.62)), st=Math.max(1,Math.round(gh/.62)), a=.1, b=.32, hoch=gh+.3;
+    const etage=i=>gh*i/st;
+    for(let i=0;i<=q;i++) m.l([[w+a,d*i/q,0],[w+a,d*i/q,hoch-.3]],dunkel(STAHL,.25),1.1);
+    for(let e=1;e<=st;e++) m.quader(w+a,-.05,etage(e)-.05,b-a,d+.05+b,.05,dunkel(HOLZ,.12),HOLZ);
+    for(let i=0;i<=q;i++) m.l([[w+b,d*i/q,0],[w+b,d*i/q,hoch]],dunkel(STAHL,.12),1.6);
+    for(let e=1;e<=st;e++) m.l([[w+b,0,etage(e)+.27],[w+b,d+b,etage(e)+.27]],dunkel(STAHL,.12),1.1);
+    m.l([[w+b,d,0],[w+b,d-d/q,etage(1)]],dunkel(STAHL,.12),1);
+    for(let i=0;i<=n;i++) m.l([[w*i/n,d+a,0],[w*i/n,d+a,hoch-.3]],dunkel(STAHL,.2),1.1);
+    for(let e=1;e<=st;e++) m.quader(-.05,d+a,etage(e)-.05,w+.05+b,b-a,.05,HOLZ,hell(HOLZ,.22));
+    for(let i=0;i<=n;i++) m.l([[w*i/n,d+b,0],[w*i/n,d+b,hoch]],STAHL,1.7); m.l([[w+b,d+b,0],[w+b,d+b,hoch]],STAHL,1.7);
+    for(let e=1;e<=st;e++) m.l([[0,d+b,etage(e)+.27],[w+b,d+b,etage(e)+.27]],STAHL,1.2);
+    m.l([[0,d+b,0],[w/n,d+b,etage(1)]],STAHL,1.1); if(st>1) m.l([[w,d+b,etage(1)],[w-w/n,d+b,etage(2)]],STAHL,1.1);
+    m.l([[w*.55,d+b+.1,0],[w*.55,d+a,etage(1)]],hell(HOLZ,.1),1.4); m.l([[w*.55+.13,d+b+.1,0],[w*.55+.13,d+a,etage(1)]],hell(HOLZ,.1),1.4); for(let i=1;i<6;i++){ const t=i/6, y=d+b+.1-(b+.1-a)*t; m.l([[w*.55,y,etage(1)*t],[w*.55+.13,y,etage(1)*t]],hell(HOLZ,.1),1.1); } } };
+  // Material am Rand: Sand, Steine, Bretter
+  const material=(m,w,d)=>{ const y=d+.28; m.quader(-.02,y,0,.36,.24,.2,'#b5694c'); m.l([[-.02,y+.24,.1],[.34,y+.24,.1]],'#8c4c36',.8); for(let i=0;i<3;i++) m.quader(.5,y+.03,i*.06,.62,.2,.05,i%2?HOLZ:hell(HOLZ,.14)); };
+  // Neubau in Stufen: 0 Aushub, 1 Fundament, 2 bis 5 Mauern, 6 Dachstuhl. wh = Wandhöhe
+  D.rohbau={ h:3.4, z:(m,s,o)=>{ const { w,d,stufe,wh }=o, st='#b9745a', z=zufall(Math.round(w*17+d*41)), be='#b5b2ab';
+    if(!stufe){ m.boden(.05,.05,w-.1,d-.1,'#6d5138'); m.boden(.05,.05,w-.1,.13,'#54402d'); m.boden(.05,.05,.13,d-.1,'#5d4631'); for(let i=0;i<16;i++) m.quader(.2+z()*(w-.5),.2+z()*(d-.5),0,.1,.08,.05,'#86664a'); for(const [x,y] of [[0,0],[w,0],[w,d],[0,d]]) m.l([[x,y,0],[x,y,.3]],HOLZ,2); m.l([[0,0,.24],[w,0,.24],[w,d,.24],[0,d,.24]],'#f4efe2',.8,true); material(m,w,d); return; }
+    m.quader(-.05,-.05,0,w+.1,d+.1,.1,be,'#cbc8c0'); if(stufe>1){ const h=.1+wh*Math.min(1,(stufe-1)/4), dick=.12, r=Math.max(2,Math.round((h-.1)/.1)), innen='#8f5541';
+      // hintere Wände von innen, dann vordere und rechte Wand mit Mauerkrone
+      m.vorn(dick,dick,.1,w-dick,h-.1,dunkel(innen,.1)); m.seite(dick,dick,.1,d-dick,h-.1,dunkel(innen,.28)); m.boden(0,0,w,dick,hell(st,.3),h); m.boden(0,0,dick,d,hell(st,.3),h);
+      m.quader(0,d-dick,.1,w,dick,h-.1,st,hell(st,.34)); m.seite(w,0,.1,d,h-.1,dunkel(st,.2)); m.boden(w-dick,0,dick,d,hell(st,.34),h);
+      for(let i=0;i<r;i++){ const a=.1+(h-.1)*i/r; m.l([[0,d,a],[w,d,a]],dunkel(st,.22)+'88',.7); m.l([[w,d,a],[w,0,a]],dunkel(st,.38)+'88',.7); for(let q=0;q<w*2.4;q++){ const x=z()*(w-.2); m.vorn(d,x,a,.17,(h-.1)/r,(z()<.5?dunkel(st,.13):hell(st,.13))+'bb'); } for(let q=0;q<d*1.6;q++){ const y=z()*(d-.2); m.seite(w,y,a,.17,(h-.1)/r,dunkel(st,z()<.5?.3:.12)+'bb'); } }
+      const unten=.1+wh*.3, oben=Math.min(h,.1+wh*.78), n=Math.max(2,Math.round(w/.8)), q=Math.max(1,Math.round(d/.8)); if(oben>unten+.05){ for(let i=0;i<n;i++) if(i!==(n>>1)) m.vorn(d,w*(i+.5)/n-.15,unten,.3,oben-unten,'#4a3230'); for(let i=0;i<q;i++) m.seite(w,d*(i+.5)/q-.14,unten,.28,oben-unten,'#3b2829'); } m.vorn(d,w*((n>>1)+.5)/n-.17,.1,.34,Math.max(.02,oben-.1),'#402b2b');
+      if(oben>=.1+wh*.77&&h>oben+.03) for(let i=0;i<n;i++) m.vorn(d,w*(i+.5)/n-.21,oben,.42,.06,'#c9c4ba');
+      if(stufe>5){ const rh=Math.min(.9,d*.45), k=Math.max(4,Math.round(w/.42)); for(let i=0;i<=k;i++){ const x=.04+(w-.08)*i/k; m.l([[x,0,h],[x,d/2,h+rh],[x,d+.08,h-.05]],i%2?HOLZ:dunkel(HOLZ,.12),2.4); } m.l([[0,d/2,h+rh],[w,d/2,h+rh]],hell(HOLZ,.15),2.8); m.l([[0,d*.78,h+rh*.46],[w,d*.78,h+rh*.46]],hell(HOLZ,.1),1.8); m.l([[w-.02,0,h],[w-.02,d,h]],HOLZ,2.4); const [x,y]=[w*.5,d/2]; m.l([[x,y,h+rh],[x,y,h+rh+.4]],'#7a5a36',1.8); m.kugel(x,y,h+rh+.42,4.5,'#4f8a45'); m.l([[x,y,h+rh+.3],[x+.12,y,h+rh+.12]],'#d8452f',1.4); m.l([[x,y,h+rh+.3],[x-.12,y,h+rh+.14]],'#f3d873',1.4); } }
+    material(m,w,d); } };
+  // Kleine Baustelle auf Straße und Weg: offener Graben, Absperrung, Hütchen
+  D.strassenbau={ h:1, z:m=>{ m.boden(0,0,1.3,.62,'#5b4636'); m.boden(0,0,1.3,.1,'#453428'); for(let i=0;i<7;i++) m.quader(.12+i*.16,.2+(i%3)*.1,0,.09,.07,.05,'#8b6d50'); for(const y of [-.1,.74]){ for(const x of [0,1.3]) m.l([[x,y,0],[x,y,.42]],'#6b7078',2); for(let i=0;i<6;i++) m.vorn(y,1.3*i/6,.26,1.3/6,.14,i%2?'#f7f4ec':'#d8452f'); } for(const [x,y] of [[-.25,.1],[-.25,.6],[1.55,.6]]){ m.boden(x-.08,y-.08,.16,.16,'#c94f24',.02); m.l([[x,y,.02],[x,y,.26]],'#ee6c2c',4.5); m.l([[x,y,.12],[x,y,.16]],'#fff',4); } } };
   for(let i=0;i<12;i++) D['h'+i]=wohn(i);
   return { schliff,zufall,koernung, vergiss:()=>{ korn=null; }, HX,HY,HZ,pt,mix,hell,dunkel,LAUB,maler,D };
 })();

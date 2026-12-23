@@ -191,16 +191,21 @@ const Karte = (() => {
   }
   // Wo steht ein Gebäude der Gemeinde?
   function gebOrt(s,id) { const n=Gemeinde.gebaeude[id]?.ort; return n==='schuppen'?ORTE.wache:n==='speicher'?ORTE.cowork:n?FEST.find(f=>f.id===n):ort(id,s.gebaut[id]); }
-  function geruest(o,zeit) { c.save(); c.translate(...pt(o.x,o.y)); const m=H.maler(c,zeit); for(let i=0;i<=3;i++) m.l([[o.w*i/3,o.d+.2,0],[o.w*i/3,o.d+.2,1.2]],'#c98f4a',1.8); for(const z of [.6,1.2]) m.l([[0,o.d+.2,z],[o.w,o.d+.2,z]],'#dba85f',2.4); c.restore(); mensch({ x:o.x+o.w*.3,y:o.y+o.d+.45,steht:1,kleid:'#f08a30',haar:'#5a3a2a',hut:'#ffd257',links:Math.sin(uhr*1.2)>0 }); }
+  const arbeiter=(x,y,t=0,z=0)=>{ c.save(); c.translate(0,-z*HZ); mensch({ x,y,steht:1,kleid:'#f08a30',haar:'#5a3a2a',hut:'#ffd257',links:Math.sin(uhr*1.2+t)>0 }); c.restore(); };
+  // Arbeiten an einem Haus, das stehen bleibt: Gerüst davor, Leute oben und unten
+  function geruest(o,zeit,b) { const gh=Math.max(.7,Math.min(1.9,(D[b||o.b]?.h||2)*.5)), g={ ...o,gh }; male(sprite('geruest',g,zeit,null,gh.toFixed(2)),o.x,o.y); const st=Math.max(1,Math.round(gh/.62)); arbeiter(o.x+o.w*.28+Math.sin(uhr*.35)*o.w*.12,o.y+o.d+.22,0,gh/st); arbeiter(o.x+o.w*.8,o.y+o.d+.55,2); }
   const ausschnitt=o=>{ const [a,b]=schirm(o.x+o.w/2,o.y+o.d/2); return a>-260*zoom&&a<B+260*zoom&&b>-140*zoom&&b<Hh+260*zoom; };
   function male(x,X,Y,ab=0) { const [a,b]=pt(X,Y); if(!ab) c.drawImage(x.k,a-x.li,b-x.ob,x.b,x.h); else { const q=x.k.height/x.h, y0=x.h*ab; c.drawImage(x.k,0,y0*q,x.k.width,x.k.height-y0*q,a-x.li,b-x.ob+y0,x.b,x.h-y0); } }
+  const HAUSBAU=/^(h\d+|kita|club|wache|arzt|museum|gewerbe|gruender|waerme|hofladen|mietshaus|gemeindehaus|luxus|heim|halle|ferien|stall)$/, WASSER=/^(steg|boote)$/;
   function baustelle(o,anteil,b,zeit,s) {
-    F([[o.x-.15,o.y-.15],[o.x+o.w+.15,o.y-.15],[o.x+o.w+.15,o.y+o.d+.15],[o.x-.15,o.y+o.d+.15]],zeit==='Winter'?'#d8c9b8':'#c69c6d'); const m=H.maler(c,zeit); c.save(); c.translate(...pt(o.x,o.y));
-    if(b){ c.restore(); const x=sprite(b,o,zeit,s,'bau'+(o.text||'')+(o.nr??'')); male(x,o.x,o.y,Math.max(0,.86-anteil*.86)); c.save(); c.translate(...pt(o.x,o.y)); }
-    const h=(D[b]?.h||1.5)*.72; if(!D[b]?.flach) { for(let i=0;i<=3;i++) m.l([[o.w*i/3,o.d+.12,0],[o.w*i/3,o.d+.12,h]],'#c98f4a',1.8); for(let k=1;k<=2;k++) m.l([[0,o.d+.12,h*k/2],[o.w,o.d+.12,h*k/2]],'#dba85f',2.4); }
-    for(let i=0;i<4;i++) m.vorn(o.d+.3,o.w*i/4,.1,o.w/4,.14,i%2?'#fff':'#e4553f'); for(let i=0;i<4;i++) m.seite(o.w+.3,o.d*i/4,.1,o.d/4,.14,i%2?'#eee':'#c84634');
-    c.restore();
-    if(!o.viele||o.nr===undefined&&!/^h\d/.test(b)) for(const [dx,dy,t] of [[o.w*.25,o.d+.5,0],[o.w+.45,o.d*.5,2]]) mensch({ x:o.x+dx,y:o.y+dy,steht:1,kleid:'#f08a30',haar:'#5a3a2a',hut:'#ffd257',links:Math.sin(uhr*1.2+t)>0 });
+    if(o.id==='solar'){ const n=Math.min(4,Math.floor(anteil*5)); if(n) male(sprite('solarteil',{ ...o,teile:n },zeit,null,n),o.x,o.y); geruest(o,zeit,'gemeinde'); return; }
+    if(o.id==='cowork'){ geruest(o,zeit,'speicher'); return; }
+    if(!b){ male(sprite('strassenbau',o,zeit,null),o.x,o.y); arbeiter(o.x+.4,o.y+1); arbeiter(o.x+1.75,o.y+.35,2); return; }
+    const fertig=()=>sprite(b,o,zeit,s,'bau'+(o.text||'')+(o.nr??'')), erde=()=>{ F([[o.x-.2,o.y-.2],[o.x+o.w+.25,o.y-.2],[o.x+o.w+.25,o.y+o.d+.6],[o.x-.2,o.y+o.d+.6]],zeit==='Winter'?'#cdbfae':'#a98a62'); rau(o.x-.2,o.y-.2,o.w+.45,o.d+.8,2); };
+    if(!WASSER.test(b)) erde();
+    if(HAUSBAU.test(b)){ const wh=Math.max(.6,Math.min(1.9,(D[b].h||2)*.48)); if(anteil<.78){ const stufe=Math.min(6,Math.floor(anteil/.78*7)); male(sprite('rohbau',{ ...o,stufe,wh },zeit,null,stufe+'|'+wh.toFixed(2)),o.x,o.y); } else { male(fertig(),o.x,o.y); male(sprite('geruest',{ ...o,gh:wh },zeit,null,wh.toFixed(2)),o.x,o.y); } }
+    else if(b==='wind'||b==='turm') male(fertig(),o.x,o.y,Math.max(0,.86-anteil*.86)); else if(anteil>=.45) male(fertig(),o.x,o.y); else if(!WASSER.test(b)&&o.w>1&&o.d>.7) male(sprite('rohbau',{ ...o,stufe:0,wh:1 },zeit,null,'grube'),o.x,o.y);
+    if(!o.viele||o.nr===undefined&&!/^h\d/.test(b)){ arbeiter(o.x+o.w*.62,o.y+o.d+.55); if(!WASSER.test(b)) arbeiter(o.x+o.w+.5,o.y+o.d*.5,2); }
   }
 
   // --- Hauptbild ---
@@ -213,9 +218,10 @@ const Karte = (() => {
     c.setTransform(dpr*zoom,0,0,dpr*zoom,dpr*(B/2-kx*zoom),dpr*(Hh/2-ky*zoom)); boden(s,zeit); c.setTransform(dpr*zoom,0,0,dpr*zoom,dpr*(B/2-kx*zoom),dpr*(Hh/2-ky*zoom)); if(!flur) wellen(zeit==='Winter');
     const l=sammle(s).filter(ausschnitt), bz=[...s.bau.filter(b=>!b.back&&!b.art).map(b=>({ ...ort(b.id,b.ort),id:b.id,bau:b })),...[...s.pbau.map(b=>[b.land,b]),...s.bau.filter(b=>b.art==='land').map(b=>[b.id,b])].flatMap(([id,b])=>bauten(LAND.find(l=>l.id===id),b.bau,antragVon(b.id)).filter(o=>o.b!=='schaf').map(o=>({ ...o,id:o.b,bau:b,viele:1 })))], rb=s.bau.find(b=>b.back);
     const amBau=new Set(bz.map(b=>b.id)); for(const o of l) if(!D[o.b].flach&&!o.deko) schatten(o,(D[o.b].h||2)*.55);
-    const dinge=[]; for(const o of l) if(!((amBau.has('wache')&&o.id==='schuppen')||(amBau.has('cowork')&&o.id==='speicher'))) dinge.push([o.tief,()=>{ if(flur) c.globalAlpha=.55; male(sprite(o.b,o,zeit,s,o.extra),o.x,o.y); c.globalAlpha=1; }]);
-    for(const o of bz){ const q=(s.tag-o.bau.von+(laeuft?teil:0))/(o.bau.bis-o.bau.von); dinge.push([o.x+o.w/2+o.y+o.d/2+(o.id==='flutlicht'?.6:0),()=>baustelle(o,Math.min(1,q),D[o.id]?o.id:null,zeit,s)]);
+    const dinge=[]; for(const o of l) if(!((amBau.has('wache')&&o.id==='schuppen'))) dinge.push([o.tief,()=>{ if(flur) c.globalAlpha=.55; male(sprite(o.b,o,zeit,s,o.extra),o.x,o.y); c.globalAlpha=1; }]);
+    for(const o of bz){ const q=(s.tag-o.bau.von+(laeuft?teil:0))/(o.bau.bis-o.bau.von); dinge.push([o.x+o.w/2+o.y+o.d/2+(o.id==='flutlicht'?.6:.02),()=>baustelle(o,Math.min(1,q),D[o.id]?o.id:null,zeit,s)]);
        }
+    for(const o of [...s.bau.filter(b=>b.art==='sanieren').map(b=>gebOrt(s,b.id)),rb&&FEST[0]]) if(o&&ausschnitt(o)) dinge.push([o.x+o.w/2+o.y+o.d/2+.02,()=>{ if(flur) c.globalAlpha=.55; geruest(o,zeit); c.globalAlpha=1; }]);
     const kahl=LAND.filter(l=>l.natur&&geaendert(s,l)); for(const b of BAEUME) if(!kahl.some(l=>b.x>l.x-.2&&b.x<l.x+l.w+.2&&b.y>l.y-.2&&b.y<l.y+l.d+.3)&&ausschnitt({x:b.x,y:b.y,w:0,d:0})) dinge.push([b.x+b.y,()=>{ const [a,q]=pt(b.x,b.y), x=BAUMBILD(b.art,zeit,1+Math.floor(Math.abs(b.x*7+b.y*3))%4), g=b.g, w=Math.sin(uhr*.8+b.x)*.012; c.save(); if(flur) c.globalAlpha=.32; c.translate(a,q); for(const [q,al] of [[1.12,.07],[.92,.09],[.66,.1]]){ c.fillStyle=`rgba(26,34,58,${al})`; c.beginPath(); c.ellipse(11*g,-2*g,19*g*q,7.5*g*q,-.12,0,7); c.fill(); } c.transform(g,0,w,g,0,0); c.drawImage(x.k,-x.li,-x.ob,x.b,x.h); c.restore(); }]);
     if(baueModus) for(const p of baueModus){ const o=ort(p.id,p.wo); if(p.zu||!D[p.id]) continue; dinge.push([o.x+o.w/2+o.y+o.d/2+.3,()=>{ F([[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.d],[o.x,o.y+o.d]],p.wahl?'rgba(255,214,87,.75)':'rgba(255,255,255,.42)'); c.globalAlpha=p.wahl?.92:.6; male(sprite(p.id,o,zeit,s,'geist'),o.x,o.y); c.globalAlpha=1; }]); }
     for(const [id,f] of Object.entries(LEUTE)) if(id!=='ich'){ const z=tuer(HEIM[id]); dinge.push([z[0]+z[1],()=>mensch({ ...f,x:z[0],y:z[1],steht:1 },1.15)]); }
@@ -223,8 +229,6 @@ const Karte = (() => {
     for(const a of autos) dinge.push([a.x+.4+(a.r>0?11.7:11.3),()=>{ c.save(); c.translate(...pt(a.x,a.r>0?11.52:11.08)); H.maler(c,zeit).auto(0,0,0,a.col,a.art,a.r); c.restore(); }]);
     if(s.fund){ const [x,y]=FUND[s.fund.ort]; dinge.push([x+y,()=>fund(s.fund.id,x,y)]); }
     dinge.sort((a,b)=>a[0]-b[0]); for(const d of dinge) d[1]();
-    for(const b of s.bau.filter(b=>b.art==='sanieren')){ const o=gebOrt(s,b.id); if(o) geruest(o,zeit); }
-    if(rb){ const o=FEST[0]; c.save(); c.translate(...pt(o.x,o.y)); const m=H.maler(c,zeit); for(let i=0;i<=3;i++) m.l([[o.w*i/3,o.d+.42,0],[o.w*i/3,o.d+.42,1.3]],'#c98f4a',1.8); m.l([[0,o.d+.42,.65],[o.w,o.d+.42,.65]],'#dba85f',2.4); m.l([[0,o.d+.42,1.3],[o.w,o.d+.42,1.3]],'#dba85f',2.4); c.restore(); }
     // Rauch, Windrad, Schnee
     const rauch=(x,y,z,g=1)=>{ for(let i=0;i<4;i++){ const t2=(uhr*.28+i/4)%1,[a,b]=pt(x,y,z+t2*1.5); c.fillStyle=`rgba(255,255,255,${.5*(1-t2)})`; c.beginPath(); c.arc(a+t2*13,b,(3+t2*7)*g,0,7); c.fill(); } };
     rauch(14.55,9,2.5,1.15); if(zeit==='Winter'||zeit==='Herbst'){ rauch(17.9,9.1,2.5); rauch(5.4,13.8,1.8,.8); } if(s.gebaut.waerme) rauch(1.05,13.2,3.1,.8);
